@@ -113,7 +113,7 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 		E element = this.getEntryAtPosition(event.x(), event.y());
 		if(element != null) {
 			E prev = getFocused();
-			if(element.mouseClicked(event, doubleClick)) {
+			if(element.mouseClicked(event, doubleClick) && element.shouldTakeFocusAfterInteraction()) {
 				this.setFocused(element);
 				this.setDragging(true);
 				if(prev != null && prev != element) {
@@ -295,9 +295,11 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 	}
 	
 	public static abstract class DynamicEntry<E extends DynamicEntry<E>> extends ContainerObjectSelectionList.Entry<E> {
-		int itemheight;
+		int itemheight = 24;
+		protected @Nullable GuiEventListener focused;
 		protected CarbonDynamicList<E> owner;
 		protected Font font = Minecraft.getInstance().font;
+		protected boolean isFocused;
 
 		protected boolean isVisible(int mouseX, int mouseY) {
 			return owner.getY() <= mouseY && owner.getBottom() >= mouseY;
@@ -326,8 +328,39 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 		}
 		
 		@Override
+		public boolean isFocused() {
+			return isFocused;
+		}
+		
+		@Override
+		public void setFocused(boolean focused) {
+			if(this.isFocused == focused) return;
+			this.isFocused = focused;
+			onFocusedChanged();
+		}
+		
+		@Override
 		public void setFocused(@Nullable GuiEventListener focused) {
-			super.setFocused(focused);
+			if(focused == this.focused) {
+				if(focused != null && !focused.isFocused()) focused.setFocused(true);
+				return;
+			}
+            if (this.focused != null) {
+                this.focused.setFocused(false);
+            }
+
+            if (focused != null) {
+                focused.setFocused(true);
+            }
+
+            this.focused = focused;
+		}
+		
+		@Override
+		public @Nullable GuiEventListener getFocused() { return focused; }
+		
+		protected void onFocusedChanged() {
+			
 		}
 		
 		@SuppressWarnings("unchecked")

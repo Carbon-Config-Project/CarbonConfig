@@ -131,6 +131,11 @@ public class FolderElement extends BaseElement implements IFolderNode
 	}
 	
 	@Override
+	protected boolean hasTemps() {
+		return false;
+	}
+	
+	@Override
 	protected boolean isNotDefault() {
 		return !node.isDefault();
 	}

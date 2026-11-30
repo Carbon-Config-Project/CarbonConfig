@@ -81,7 +81,7 @@ public class CarbonSlider extends CarbonBaseButton {
 	
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		if(state.stepSize != 0 && active && visible) {
+		if(state.stepSize != 0 && active && visible && (!state.requiresFocus || isFocused())) {
 			Minecraft mc = Minecraft.getInstance();
 			state.set(get() + (long)(state.stepSize * scrollY * (mc.hasShiftDown() ? 10D : 1D) * (mc.hasControlDown() ? 100D : 1D)));
 			return true;
@@ -119,6 +119,7 @@ public class CarbonSlider extends CarbonBaseButton {
 		long maxValue;
 		long value;
 		long stepSize = 1L;
+		boolean requiresFocus;
 		LongFunction<Component> displayText = T -> Component.literal(NUMBERS.format(T));
 		Component prefix = Component.empty();
 		Component suffix = Component.empty();
@@ -162,6 +163,11 @@ public class CarbonSlider extends CarbonBaseButton {
 		
 		public SliderState setListener(Consumer<CarbonSlider> listener) {
 			this.listener = listener;
+			return this;
+		}
+		
+		public SliderState requireFocus(boolean value) {
+			requiresFocus = value;
 			return this;
 		}
 		

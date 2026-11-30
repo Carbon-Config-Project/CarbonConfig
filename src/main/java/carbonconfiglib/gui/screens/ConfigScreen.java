@@ -70,7 +70,7 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	@SuppressWarnings("unchecked")
 	ListState<BaseElement>[] all = new ListState[] {rowOne, rowTwo, rowThree};
 	CheckBoxState bulkEdit = new CheckBoxState(false, Icon.NOT_DEFAULT).setCallback(T -> onBulkEdit(T.getValue())).setTooltip(Component.translatable("gui.carbonconfig.bulkedit"));
-	CheckBoxState autoSave = new CheckBoxState(CarbonConfig.AUTO_SAVE.get(), Icon.AUTO_SAVE).setCallback(_ -> onNodeChanged()).setTooltip(Component.translatable("gui.carbonconfig.autosave"));
+	CheckBoxState autoSave = new CheckBoxState(CarbonConfig.AUTO_SAVE.get(), Icon.AUTO_SAVE).setCallback(_ -> {onNodeChanged(); updateAutoSave();}).setTooltip(Component.translatable("gui.carbonconfig.autosave"));
 	CheckBoxState layerMode = new CheckBoxState(true, Icon.PAGE_MODE).setCallback(_ -> recalculateNode()).withTooltip(T -> Component.translatable(T.getState().getValue() ? "gui.carbonconfig.layout.normal" : "gui.carbonconfig.layout.wide"));
 	CarbonButton save;
 	Stack<List<BaseElement>> visibleChildren = new ObjectArrayList<>();
@@ -291,7 +291,7 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			toPop = pickedNode.size() - toPop;
 			for(int i = 0;i<toPop;i++) {
 				visibleChildren.pop();
-				pickedNode.pop();
+				pickedNode.pop().onChildrenClosed();
 				search.pop();
 			}
 		}
@@ -300,8 +300,9 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			if(index != max && visibleChildren.size() > 1+index) {
 				for(int i = 0,m=max-index;i<m && visibleChildren.size() > 1;i++) {
 					visibleChildren.pop();
-					pickedNode.pop();
+					BaseElement el = pickedNode.pop();
 					search.pop();
+					if(!reload) el.onChildrenClosed();
 				}
 			}
 			addElement(node);
@@ -414,6 +415,11 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	public void onNodeChanged() {
 		if(!autoSave.getValue()) return;
 		save();
+	}
+	
+	private void updateAutoSave() {
+		CarbonConfig.AUTO_SAVE.set(autoSave.getValue());
+		CarbonConfig.saveConfig();
 	}
 	
 	private void save() {

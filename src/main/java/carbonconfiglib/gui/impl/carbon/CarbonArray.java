@@ -151,6 +151,9 @@ public class CarbonArray implements IArrayNode, IValueActions
 	}
 	
 	@Override
+	public int getTempSize() { return previous.size(); }
+	
+	@Override
 	public void setPrevious() {
 		currentValues.clear();
 		currentValues.addAll(getPrev());
@@ -197,6 +200,7 @@ public class CarbonArray implements IArrayNode, IValueActions
 	public void deleteTempIfNeeded() {
 		if(previous.size() > 1 && getPrev().equals(currentValues)) {
 			previous.pop();
+			reload();
 		}
 	}
 	
@@ -224,7 +228,7 @@ public class CarbonArray implements IArrayNode, IValueActions
 	}
 	
 	@Override
-	public int indexOf(INode value) { return values.indexOf(value); }
+	public int indexOf(INode value) { return IArrayNode.indexOf(values, value); }
 	@Override
 	public int size() { return values.size(); }
 	@Override

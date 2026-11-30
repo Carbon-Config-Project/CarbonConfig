@@ -4,18 +4,22 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import carbonconfiglib.CarbonConfig;
 import carbonconfiglib.api.ISuggestionProvider.Suggestion;
 import carbonconfiglib.gui.api.node.IArrayNode;
+import carbonconfiglib.gui.api.node.INode;
 import carbonconfiglib.gui.base.helpers.Align;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
 import carbonconfiglib.gui.base.widgets.CarbonButton;
 import carbonconfiglib.gui.base.widgets.DropDownMenu;
 import carbonconfiglib.gui.base.widgets.DropDownMenu.DropDownState;
 import carbonconfiglib.gui.nodes.base.BaseElement;
+import carbonconfiglib.gui.nodes.base.IArrayElement;
 import carbonconfiglib.gui.nodes.base.IFolderNode;
 import carbonconfiglib.gui.nodes.base.ISortableNode;
 import carbonconfiglib.gui.nodes.base.NodeElement;
 import carbonconfiglib.gui.nodes.base.SuggestionEntry;
+import carbonconfiglib.gui.nodes.base.WrappedArrayElement;
 import carbonconfiglib.impl.ReloadMode;
 import carbonconfiglib.utils.structure.IStructuredData.StructureType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -41,12 +45,12 @@ import speiger.src.collections.objects.utils.ObjectLists;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-public class ArrayElement extends NodeElement implements IFolderNode, ISortableNode
+public class ArrayElement extends NodeElement implements IFolderNode, ISortableNode, IArrayElement
 {
 	IArrayNode node;
 	CarbonButton button;
 	IFolderController listener;
-
+	
 	public ArrayElement(IArrayNode node) {
 		super(node);
 		this.node = node;
@@ -83,15 +87,35 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 	public List<BaseElement> getChildNodes() {
 		List<BaseElement> result = new ObjectArrayList<>();
 		for(int i = 0,m = node.size();i<m;i++) {
+			INode entryNode = node.get(i);
 			BaseElement element = createNode(node.get(i));
 			if(element == null) continue;
-			element.setArray(node, this::reloadElements);
+			if(element instanceof CompoundElement && CarbonConfig.FLATTEN_COMPOUNDS.get()) {
+				List<BaseElement> children = element.getChildNodes();
+				if(children.size() < 5) {
+					WrappedArrayElement child = new WrappedArrayElement(entryNode, children);
+					child.setArray(this, this::reloadElements);
+					result.add(child);
+					continue;
+				}
+			}
+			element.setArray(this, this::reloadElements);
 			result.add(element);
 		}
 		result.add(new AddElement(this));
 		return result;
 	}
 	
+	@Override
+	public int indexOf(INode node) {
+		return this.node.indexOf(node);
+	}
+
+	@Override
+	public void removeNode(int index) {
+		node.removeNode(index);
+	}
+
 	@Override
 	public void onSwapped(int oldIndex, int newIndex) {
 		node.swap(oldIndex, newIndex);
@@ -110,7 +134,13 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 	
 	protected void onClick(Button button) {
 		if(listener == null) return;
+		node.createTemp();
 		listener.pushNode(this, layer, false);
+	}
+	
+	@Override
+	public void onChildrenClosed() {
+		node.deleteTempIfNeeded();
 	}
 	
 	private void reloadElements() {
@@ -169,9 +199,16 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 		}
 		
 		@Override
+		protected boolean hasTemps() {
+			return false;
+		}
+		
+		@Override
 		public boolean isDraggable() {
 			return false;
 		}
+		
+		
 		@Override
 		protected void createTemp() {
 		}

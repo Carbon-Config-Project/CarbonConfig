@@ -135,6 +135,9 @@ public class MezzArray implements IArrayNode, IValueActions {
 	}
 	
 	@Override
+	public int getTempSize() { return previous.size(); }
+	
+	@Override
 	public void setPrevious() {
 		currentValues.clear();
 		currentValues.addAll(getPrev());
@@ -181,6 +184,7 @@ public class MezzArray implements IArrayNode, IValueActions {
 	public void deleteTempIfNeeded() {
 		if(previous.size() > 1 && getPrev().equals(currentValues)) {
 			previous.pop();
+			reload();
 		}
 	}
 	
@@ -226,5 +230,5 @@ public class MezzArray implements IArrayNode, IValueActions {
 		autosave();
 	}
 	@Override
-	public int indexOf(INode value) { return values.indexOf(value); }
+	public int indexOf(INode value) { return IArrayNode.indexOf(values, value); }
 }

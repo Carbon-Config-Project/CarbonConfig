@@ -62,13 +62,15 @@ public class CarbonConfig
 	public static final FileSystemWatcher CONFIGS = new FileSystemWatcher(new ConfigLogger(LOGGER), FMLPaths.CONFIGDIR.get(), EventHandler.INSTANCE);
 	public static final CarbonNetwork NETWORK = new CarbonNetwork();
 
-	ConfigHandler handler;
+	static ConfigHandler handler;
 	public static BoolValue FORGE_SUPPORT; 
 	public static BoolValue OVERWRITE_FORGE;
 	public static BoolValue FORCE_CUSTOM_BACKGROUND;
 	public static EnumValue<BackgroundTypes> BACKGROUNDS;
 	public static BoolValue INGAME_BACKGROUND;
 	public static BoolValue AUTO_BACKUP;
+	public static BoolValue EDIT_BUTTON;
+	public static BoolValue FLATTEN_COMPOUNDS;
 	public static BoolValue BACKUP_TOASTS;
 	public static BoolValue AUTO_SAVE;
 	public static HashSetCache<String> MODS_DISABLED;
@@ -88,6 +90,8 @@ public class CarbonConfig
 			ConfigSection section = config.add("general");
 			FORGE_SUPPORT = section.addBool("enable-forge-support", true, "Enables that CarbonConfig automatically adds Forge Configs into its own Config Gui System").setRequiredReload(ReloadMode.GAME);
 			AUTO_SAVE = section.addBool("auto-save", false, "Defines if autosave is enabled by default or not");
+			EDIT_BUTTON = section.addBool("edit-button", false, "Defines if a Edit button should be used instead of AutoFocus to make value editing possible");
+			FLATTEN_COMPOUNDS = section.addBool("flatten-small-compounds", true, "Defines if compounds with less than 5 entries get flattened into a single entry for accessiblity");
 			AUTO_BACKUP = section.addBool("auto-backup", false, "Enables that a backup is created everytime a config is saved through the gui");
 			BACKUP_TOASTS = section.addBool("backup-toasts", true, "Show toasts when backups were created or loaded to give feedback");
 			SHOW_MISSING_ENCHANTMENT_TEXTURE = section.addBool("show-missing-texture", true, "Enables that if enchantments are not accessible that missing textures will be shown instead of nothing");
@@ -185,7 +189,11 @@ public class CarbonConfig
 		if (server.isSingleplayer() && server.isSingleplayerOwner(player.nameAndId())) return true;
 		return player.permissions().hasPermission(Permissions.COMMANDS_OWNER);
 	}
-
+	
+	public static void saveConfig() {
+		handler.save();
+	}
+	
 	public void onCommonLoad(FMLCommonSetupEvent event) {
 		for (ConfigHandler handler : CONFIGS.getAllConfigs()) {
 			if (PerWorldProxy.isProxy(handler.getProxy())) {
