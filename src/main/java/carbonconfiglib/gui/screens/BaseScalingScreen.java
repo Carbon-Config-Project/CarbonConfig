@@ -1,5 +1,9 @@
 package carbonconfiglib.gui.screens;
 
+import org.lwjgl.sdl.SDLMouse;
+
+import com.mojang.blaze3d.platform.Window;
+
 import carbonconfiglib.CarbonConfig;
 import carbonconfiglib.gui.base.helpers.FeatureChecker;
 import carbonconfiglib.gui.base.helpers.IScaleTransferScreen;
@@ -8,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button.OnPress;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 
 public abstract class BaseScalingScreen extends BaseCarbonScreen implements IScaleTransferScreen {
@@ -37,6 +42,8 @@ public abstract class BaseScalingScreen extends BaseCarbonScreen implements ISca
 	}
 	
 	private void onScaleChange(int delta) {
+		Window window = minecraft.getWindow();
+		int index = children().indexOf(getChildAt(minecraft.mouseHandler.getScaledXPos(window), minecraft.mouseHandler.getScaledYPos(window)).orElse(null));
 		OptionInstance<Integer> type = minecraft.options.guiScale();
 		int max = minecraft.getWindow().calculateScale(0, minecraft.isEnforceUnicode());
 		int value = type.get();
@@ -46,6 +53,18 @@ public abstract class BaseScalingScreen extends BaseCarbonScreen implements ISca
 		type.set(value);
 		minecraft.resizeGui();
 		if(scaleCallback != null) scaleCallback.run();
+		applyMousePosition(index);
+	}
+	
+	private void applyMousePosition(int index) {
+		if(index < 0 || index >= children().size()) return;
+		ScreenRectangle rect = children().get(index).getRectangle();
+		float x = rect.left() + (rect.width() >> 1);
+		float y = rect.top() + (rect.height() >> 1);
+		Window window = minecraft.getWindow();
+		x = x / window.getGuiScaledWidth() * window.getScreenWidth();
+		y = y / window.getGuiScaledHeight() * window.getScreenHeight();
+		SDLMouse.SDL_WarpMouseInWindow(window.handle(), (float)x, (float)y);
 	}
 	
 	@Override
