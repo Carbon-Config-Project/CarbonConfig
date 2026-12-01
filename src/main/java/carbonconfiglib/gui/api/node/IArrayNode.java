@@ -42,7 +42,7 @@ public interface IArrayNode extends INode
 		String name = entry.getNodeName();
 		for(int i = 0,m=nodes.size();i<m;i++) {
 			INode node = nodes.get(i);
-			if(Objects.equals(entry, node) || nodes.get(i).getNodeName().equals(name)) return i;
+			if(Objects.equals(entry, node) || Objects.equals(node.getNodeName(), name)) return i;
 		}
 		return -1;
 	}

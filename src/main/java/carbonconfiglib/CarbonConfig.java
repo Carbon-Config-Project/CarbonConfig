@@ -71,6 +71,10 @@ public class CarbonConfig
 	public static BoolValue AUTO_BACKUP;
 	public static BoolValue EDIT_BUTTON;
 	public static BoolValue FLATTEN_COMPOUNDS;
+	public static BoolValue BIG_SCREEN_MODE;
+	public static BoolValue HOVER_TOOLTIP;
+	public static BoolValue HOVER_HIGHLIGHTER;
+	public static BoolValue SCALE_INDICATORS;
 	public static BoolValue BACKUP_TOASTS;
 	public static BoolValue AUTO_SAVE;
 	public static HashSetCache<String> MODS_DISABLED;
@@ -92,16 +96,22 @@ public class CarbonConfig
 			AUTO_SAVE = section.addBool("auto-save", false, "Defines if autosave is enabled by default or not");
 			EDIT_BUTTON = section.addBool("edit-button", false, "Defines if a Edit button should be used instead of AutoFocus to make value editing possible");
 			FLATTEN_COMPOUNDS = section.addBool("flatten-small-compounds", true, "Defines if compounds with less than 5 entries get flattened into a single entry for accessiblity");
+			BIG_SCREEN_MODE = section.addBool("big-screen-mode", false, 
+					"Defines if the screen is very large that the Screen gets trimmed to the max it needs",
+					"That means each column gets as wide as it needs to be and it the rest is shrunken together");
+			HOVER_TOOLTIP = section.addBool("hover-tooltip", false, "Defines if the Tooltip should be at the dedicated section at the bottom or if it should be a popup tooltip");
+			SCALE_INDICATORS = section.addBool("enable-scale-indicators", true, "Enables the Scale indicators within the config screen");
+			HOVER_HIGHLIGHTER = section.addBool("enable-hover-highlighter", true, "Enables a Highlight which entry your mouse is over");
 			AUTO_BACKUP = section.addBool("auto-backup", false, "Enables that a backup is created everytime a config is saved through the gui");
 			BACKUP_TOASTS = section.addBool("backup-toasts", true, "Show toasts when backups were created or loaded to give feedback");
 			SHOW_MISSING_ENCHANTMENT_TEXTURE = section.addBool("show-missing-texture", true, "Enables that if enchantments are not accessible that missing textures will be shown instead of nothing");
 			OVERWRITE_FORGE = section.addBool("overwrite-neoforge-config-guis", true, 
 					"Enables that Forge Config GUIs get overwritten by Carbon", 
 					"This has a couple upsides such as:", 
-					"\t- You can edit world specific configs without opening them", 
-					"\t- Edit Multiplayer Configs inside servers (assuming permission)",
-					"\t- And Edit Server sided Common Configs (assuming permissions)",
-					"\tOn top of the bigger customization.");
+					"   - You can edit world specific configs without opening them", 
+					"   - Edit Multiplayer Configs inside servers (assuming permission)",
+					"   - And Edit Server sided Common Configs (assuming permissions)",
+					"   On top of the bigger customization.");
 			ArrayValue blacklist = section.addArray("mod-blacklist", new String[0], 
 					"Disables these mods from carbon configs Gui System.",
 					"This is mainly if a mod doesn't play well with Carbon Config it can be disabled/ignored",

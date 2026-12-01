@@ -22,6 +22,7 @@ import carbonconfiglib.gui.nodes.base.SuggestionEntry;
 import carbonconfiglib.gui.nodes.base.WrappedArrayElement;
 import carbonconfiglib.impl.ReloadMode;
 import carbonconfiglib.utils.structure.IStructuredData.StructureType;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -81,6 +82,11 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 	@Override
 	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
 		GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.elements", node.size()), left, top, desiredWidth-2, height, Align.END, -1, sinceFullyVisible);
+	}
+	
+	@Override
+	public int calculateWidth(Font font) {
+		return font.width(node.getName()) + 22;
 	}
 	
 	@Override
@@ -176,6 +182,11 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 					selector.getState().withCustomRenderer(SuggestionEntry::new).setElementHeight(22);
 				}
 			}
+		}
+		
+		@Override
+		public int calculateWidth(Font font) {
+			return (int)(font.width(Component.translatable("gui.carbonconfig.array.next")) * 1.01F);
 		}
 		
 		@Override

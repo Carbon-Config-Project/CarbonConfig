@@ -123,6 +123,7 @@ public abstract class BaseElement extends ListEntry<BaseElement>
 		if(edit == null && (owner.getFocused() != this) && isOverChild(mouseX, mouseY)) {
 			owner.setFocused(this);
 		}
+		if(owner.getHovered() == this && CarbonConfig.HOVER_HIGHLIGHTER.get()) graphics.fill(getX()-1, getContentY(), getX() + getWidth()+1, getContentBottom(), 0x44FFFFFF);		
 		int leftWidth = context.calculateSegmentWidth(layer)-4;
 		extractLeftPart(graphics, getX(), getContentY(), leftWidth, getContentHeight(), mouseX, mouseY, selected, partialTicks);
 		if(context.isAtTop(layer)) {
@@ -209,6 +210,7 @@ public abstract class BaseElement extends ListEntry<BaseElement>
 	public abstract String getNodeName();
 	public abstract Component getName();
 	public abstract Component getTooltip();
+	public abstract int calculateWidth(Font font);
 	
 	public abstract void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks);
 	

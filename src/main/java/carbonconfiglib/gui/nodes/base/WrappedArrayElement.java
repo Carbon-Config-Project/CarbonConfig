@@ -9,6 +9,7 @@ import carbonconfiglib.gui.api.node.IValueNode;
 import carbonconfiglib.gui.base.helpers.Align;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
 import carbonconfiglib.impl.ReloadMode;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import speiger.src.collections.objects.utils.ObjectLists;
@@ -78,6 +79,15 @@ public class WrappedArrayElement extends BaseElement {
 
 	@Override
 	public Component getTooltip() { return node.getTooltip(); }
+	
+	@Override
+	public int calculateWidth(Font font) {
+		int count = 0;
+		for(BaseElement child : children) {
+			count = Math.max(count, child.getWidth());
+		}
+		return count;
+	}
 	
 	@Override
 	public int getHeight() {

@@ -8,8 +8,8 @@ import carbonconfiglib.gui.api.IRequestReceiver;
 import carbonconfiglib.gui.api.background.BackgroundTexture.BackgroundHolder;
 import carbonconfiglib.gui.base.helpers.Align;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
-import carbonconfiglib.gui.base.screen.BaseCarbonScreen;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.FriendlyByteBuf;
@@ -31,7 +31,7 @@ import speiger.src.collections.objects.lists.ObjectArrayList;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-public class ConfigRequestScreen extends BaseCarbonScreen implements IRequestReceiver
+public class ConfigRequestScreen extends BaseScalingScreen implements IRequestReceiver
 {
 	static final Component REQUEST = Component.translatable("gui.carbonconfig.requesting_config");
 	static final Component[] ANIMATION = new Component[] {
@@ -41,7 +41,6 @@ public class ConfigRequestScreen extends BaseCarbonScreen implements IRequestRec
 			Component.literal("oooOo").withStyle(ChatFormatting.GRAY),
 			Component.literal("ooooO").withStyle(ChatFormatting.GRAY),
 	};
-	Screen parent;
 	IModConfig config;
 	UUID requestId;
 	BackgroundHolder texture;
@@ -50,8 +49,8 @@ public class ConfigRequestScreen extends BaseCarbonScreen implements IRequestRec
 	int tick = 0;
 	
 	public ConfigRequestScreen(BackgroundHolder customTexture, Screen parent, IModConfig config, String...walker) {
+		super(parent);
 		this.texture = customTexture;
-		this.parent = parent;
 		this.walker = walker;
 		IRequestReceiver.Impl.register(this);
 		requestId = UUID.randomUUID();
@@ -59,21 +58,26 @@ public class ConfigRequestScreen extends BaseCarbonScreen implements IRequestRec
 	}
 	
 	@Override
+	protected void setupScaleComponents() {}
+	@Override
+	protected void drawScaleComponents(GuiGraphicsExtractor graphics, OptionInstance<Integer> scale) {}
+	
+	@Override
 	public void receiveConfigData(UUID requestId, FriendlyByteBuf buf) {
 		if(!this.requestId.equals(requestId)) return;
 		if(result == null) return;
 		if(result.test(buf)) {
-			minecraft.gui.setScreen(new ConfigScreen(config, texture, parent).withWalker(walker == null || walker.length <= 0 ? null : ObjectArrayList.wrap(walker)));
+			minecraft.gui.setScreen(new ConfigScreen(config, texture, getParentScreen()).withWalker(walker == null || walker.length <= 0 ? null : ObjectArrayList.wrap(walker)));
 			return;
 		}
-		minecraft.gui.setScreen(parent);
+		openParent();
 	}
 	
 	@Override
 	public void tick() {
 		super.tick();
 		tick++;
-		if(tick > 400) minecraft.gui.setScreen(parent);
+		if(tick > 400) openParent();
 	}
 	
 	@Override
@@ -84,6 +88,7 @@ public class ConfigRequestScreen extends BaseCarbonScreen implements IRequestRec
 	
 	@Override
 	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
 		int minY = (int)(height * 0.15F);
 		if(!texture.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(graphics, 0, width, 0, height, 0F, texture.getTexture());
 		GuiUtils.renderListOverlay(graphics, 0, width, minY, (int)(height * 0.8F), width, height, texture.getTexture());
@@ -91,6 +96,7 @@ public class ConfigRequestScreen extends BaseCarbonScreen implements IRequestRec
 	
 	@Override
 	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
 		GuiUtils.renderListShadow(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
 		drawText(graphics, REQUEST, 0, -15, Align.CENTER, -1);
 		int index = (tick / 5) % 8;
