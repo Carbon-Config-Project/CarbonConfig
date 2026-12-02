@@ -265,11 +265,13 @@ public abstract class BaseElement extends ListEntry<BaseElement>
 	}
 	
 	protected BaseElement createNode(IConfigNode node) {
+		if(node instanceof IElementNode) return ((IElementNode)node).create();
 		if(!node.isLeaf()) return new FolderElement(node);
 		return createNode(node.asNode());
 	}
 	
 	protected BaseElement createNode(INode node) {
+		if(node instanceof IElementNode) return ((IElementNode)node).create();
 		switch(node.getNodeType()) {
 			case COMPOUND: return createCompound(node.asCompound());
 			case LIST: return new ArrayElement(node.asArray());
