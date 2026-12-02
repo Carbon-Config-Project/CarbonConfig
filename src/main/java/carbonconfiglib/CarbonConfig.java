@@ -93,17 +93,9 @@ public class CarbonConfig
 			Config config = new Config("carbonconfig");
 			ConfigSection section = config.add("general");
 			FORGE_SUPPORT = section.addBool("enable-forge-support", true, "Enables that CarbonConfig automatically adds Forge Configs into its own Config Gui System").setRequiredReload(ReloadMode.GAME);
-			AUTO_SAVE = section.addBool("auto-save", false, "Defines if autosave is enabled by default or not");
-			EDIT_BUTTON = section.addBool("edit-button", false, "Defines if a Edit button should be used instead of AutoFocus to make value editing possible");
-			FLATTEN_COMPOUNDS = section.addBool("flatten-small-compounds", true, "Defines if compounds with less than 5 entries get flattened into a single entry for accessiblity");
-			BIG_SCREEN_MODE = section.addBool("big-screen-mode", false, 
-					"Defines if the screen is very large that the Screen gets trimmed to the max it needs",
-					"That means each column gets as wide as it needs to be and it the rest is shrunken together");
-			HOVER_TOOLTIP = section.addBool("hover-tooltip", false, "Defines if the Tooltip should be at the dedicated section at the bottom or if it should be a popup tooltip");
-			SCALE_INDICATORS = section.addBool("enable-scale-indicators", true, "Enables the Scale indicators within the config screen");
-			HOVER_HIGHLIGHTER = section.addBool("enable-hover-highlighter", true, "Enables a Highlight which entry your mouse is over");
 			AUTO_BACKUP = section.addBool("auto-backup", false, "Enables that a backup is created everytime a config is saved through the gui");
 			BACKUP_TOASTS = section.addBool("backup-toasts", true, "Show toasts when backups were created or loaded to give feedback");
+			AUTO_SAVE = section.addBool("auto-save", false, "Defines if autosave is enabled by default or not");
 			SHOW_MISSING_ENCHANTMENT_TEXTURE = section.addBool("show-missing-texture", true, "Enables that if enchantments are not accessible that missing textures will be shown instead of nothing");
 			OVERWRITE_FORGE = section.addBool("overwrite-neoforge-config-guis", true, 
 					"Enables that Forge Config GUIs get overwritten by Carbon", 
@@ -116,9 +108,19 @@ public class CarbonConfig
 					"Disables these mods from carbon configs Gui System.",
 					"This is mainly if a mod doesn't play well with Carbon Config it can be disabled/ignored",
 					"List of Blacklisted ModIds").withFilter(ModList.get()::isLoaded).setRequiredReload(ReloadMode.GAME).forceSuggestions(true).addSuggestionProvider(ModProvider.INSTANCE);
-			BACKGROUNDS = section.addEnum("custom-background", BackgroundTypes.RAW_IRON, BackgroundTypes.class, "Allows to pick for a Custom Background for Configs that use the default Background");
-			FORCE_CUSTOM_BACKGROUND = section.addBool("force-custom-background", false, "Allows to force your Selected Background to be used everywhere instead of just default Backgrounds");
-			INGAME_BACKGROUND = section.addBool("ingame-background", false, "Allows to set if the background is always visible or only if you are not in a active world");
+			
+			ConfigSection customization = config.add("customization");
+			EDIT_BUTTON = customization.addBool("edit-button", false, "Defines if a Edit button should be used instead of AutoFocus to make value editing possible");
+			FLATTEN_COMPOUNDS = customization.addBool("flatten-small-compounds", true, "Defines if compounds with less than 5 entries get flattened into a single entry for accessiblity");
+			BIG_SCREEN_MODE = customization.addBool("big-screen-mode", false, 
+					"Defines if the screen is very large that the Screen gets trimmed to the max it needs",
+					"That means each column gets as wide as it needs to be and it the rest is shrunken together");
+			HOVER_TOOLTIP = customization.addBool("hover-tooltip", false, "Defines if the Tooltip should be at the dedicated section at the bottom or if it should be a popup tooltip");
+			SCALE_INDICATORS = customization.addBool("enable-scale-indicators", true, "Enables the Scale indicators within the config screen");
+			HOVER_HIGHLIGHTER = customization.addBool("enable-hover-highlighter", true, "Enables a Highlight which entry your mouse is over");
+			BACKGROUNDS = customization.addEnum("custom-background", BackgroundTypes.RAW_IRON, BackgroundTypes.class, "Allows to pick for a Custom Background for Configs that use the default Background");
+			FORCE_CUSTOM_BACKGROUND = customization.addBool("force-custom-background", false, "Allows to force your Selected Background to be used everywhere instead of just default Backgrounds");
+			INGAME_BACKGROUND = customization.addBool("ingame-background", false, "Allows to set if the background is always visible or only if you are not in a active world");
 			handler = CONFIGS.createConfig(config, ConfigSettings.withConfigType(ConfigType.CLIENT).withAutomations(AutomationType.AUTO_LOAD));
 			MODS_DISABLED = HashSetCache.create(blacklist, handler);
 			handler.register();
