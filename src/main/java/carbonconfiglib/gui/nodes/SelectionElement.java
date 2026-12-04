@@ -87,6 +87,8 @@ public class SelectionElement extends ValueElement
 			return;
 		}
 		setValue(value);
+		deleteTempIfNeeded();
+		createTemp();
 		text.getState().setSilentValue(value);
 	}
 	

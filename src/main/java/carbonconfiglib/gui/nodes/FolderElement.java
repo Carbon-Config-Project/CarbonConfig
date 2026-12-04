@@ -13,6 +13,7 @@ import carbonconfiglib.gui.base.widgets.CarbonButton;
 import carbonconfiglib.gui.nodes.base.BaseElement;
 import carbonconfiglib.gui.nodes.base.IFolderNode;
 import carbonconfiglib.impl.ReloadMode;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -82,6 +83,11 @@ public class FolderElement extends BaseElement implements IFolderNode
 		GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.elements", node.getChildren().size()), left, top, desiredWidth-2, height, Align.END, -1, sinceFullyVisible);
 	}
 	
+	@Override
+	public int calculateWidth(Font font) {
+		return font.width(node.getName()) + 22;
+	}
+	
 	protected void onClick(Button button) {
 		if(listener == null) return;
 		listener.pushNode(this, layer, false);
@@ -128,6 +134,11 @@ public class FolderElement extends BaseElement implements IFolderNode
 	@Override
 	protected boolean isChanged() {
 		return node.isChanged();
+	}
+	
+	@Override
+	protected boolean hasTemps() {
+		return false;
 	}
 	
 	@Override

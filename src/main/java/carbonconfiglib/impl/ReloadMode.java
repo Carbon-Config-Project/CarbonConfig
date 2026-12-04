@@ -23,7 +23,6 @@ public enum ReloadMode implements IReloadMode, ILimitationSerializer
 {
 	WORLD("gui.carbonconfig.reload.sync", "gui.carbonconfig.reload.state", "Requires Reload"),
 	GAME("gui.carbonconfig.restart.sync", "gui.carbonconfig.restart.state", "Requires Restart");
-	
 	Component message;
 	Component state;
 	String comment;

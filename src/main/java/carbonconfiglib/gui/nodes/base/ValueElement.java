@@ -5,6 +5,7 @@ import carbonconfiglib.gui.api.node.IValueNode;
 import carbonconfiglib.gui.api.types.EntrySettingTypes.ForceMode;
 import carbonconfiglib.gui.base.helpers.Align;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
@@ -64,6 +65,11 @@ public abstract class ValueElement extends NodeElement
 	@Override
 	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
 		
+	}
+	
+	@Override
+	public int calculateWidth(Font font) {
+		return font.width(shouldRenderIndex() ? Component.literal(index(node)+": ") : node.getName());
 	}
 	
 	@Override

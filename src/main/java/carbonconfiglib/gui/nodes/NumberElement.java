@@ -42,7 +42,7 @@ import net.minecraft.network.chat.Component;
 public abstract class NumberElement extends ValueElement
 {
 	private static final DecimalFormat FLOATING_SLIDER_VALUE = new DecimalFormat("0.0#####", DecimalFormatSymbols.getInstance(Locale.ROOT));
-	CarbonSlider slider = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 0)));
+	CarbonSlider slider = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 0).requireFocus(requiresFocus())));
 	CarbonEditBox text = addChild(new CarbonEditBox(getFont(), 0, 0, Integer.MAX_VALUE, 0));
 	CarbonCheckBox subMode = addChild(new CarbonCheckBox(0, 0, 18, 18, new CheckBoxState(Icon.SUB_MODE).setCallback(_ -> updateState()).withTooltip(T -> Component.translatable("gui.carbonconfig.mode."+(T.selected() ? "slider" : "text")))));
 	ParseResult<Boolean> result;

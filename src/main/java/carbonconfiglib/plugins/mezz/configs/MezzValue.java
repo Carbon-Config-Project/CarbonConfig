@@ -88,7 +88,8 @@ public class MezzValue implements IValueNode, IValueActions
 	public boolean isChanged() { return !Objects.equals(previous.top(), current); }
 	@Override
 	public boolean isUnsaved() { return !Objects.equals(savedValue, current); }
-	
+	@Override
+	public int getTempSize() { return previous.size(); }
 	@Override
 	public void setDefault() {
 		current = defaultValue; 

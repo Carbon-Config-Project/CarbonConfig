@@ -14,7 +14,6 @@ import carbonconfiglib.gui.api.background.BackgroundTexture.BackgroundHolder;
 import carbonconfiglib.gui.base.helpers.Align;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
 import carbonconfiglib.gui.base.helpers.Icon;
-import carbonconfiglib.gui.base.screen.BaseCarbonScreen;
 import carbonconfiglib.gui.base.widgets.CarbonButton;
 import carbonconfiglib.gui.base.widgets.CarbonEditBox.TextState;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListEntry;
@@ -25,6 +24,7 @@ import carbonconfiglib.impl.internal.BackupManager.Mode;
 import carbonconfiglib.impl.internal.BackupManager.SingleRequest;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -51,9 +51,8 @@ import speiger.src.collections.objects.utils.ObjectLists;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-public class ConfigListScreen extends BaseCarbonScreen 
+public class ConfigListScreen extends BaseScalingScreen 
 {
-	Screen parent;
 	BackgroundHolder holder;
 	ListState<Element> listState = new ListState<Element>().setItemHeight(26);
 	TextState searchState = new TextState().setSuggestion(I18n.get("gui.carbonconfig.search")).setCallback(listState::search);
@@ -68,7 +67,7 @@ public class ConfigListScreen extends BaseCarbonScreen
 	}
 	
 	public ConfigListScreen(Screen parent, BackgroundHolder holder, List<IModConfigs> configs) {
-		this.parent = parent;
+		super(parent);
 		this.holder = holder;
 		this.listState.add(generateModList(configs));
 		this.header = configs.size() > 1 ? Component.translatable("gui.carbonconfig.modlist") : Component.literal(configs.get(0).getModName());
@@ -76,6 +75,7 @@ public class ConfigListScreen extends BaseCarbonScreen
 	
 	@Override
 	protected void init() {
+		if(closing) return;
 		super.init();
 		int searchWidth = (int)(width * 0.3F);
 		int minX = (int)(width * 0.5F) - 180;
@@ -94,20 +94,32 @@ public class ConfigListScreen extends BaseCarbonScreen
 	}
 	
 	@Override
+	protected void setupScaleComponents() {
+		int minY = (int)(height * 0.15F);
+		button(minY, minY - 18, 16, 16, Component.literal("<"), buttonDelta(false));
+		button(minY + 50, minY - 18, 16, 16, Component.literal(">"), buttonDelta(true));
+	}
+	
+	@Override
 	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(graphics, 0, width, 0, height, 0F, holder.getTexture());
 		GuiUtils.renderListOverlay(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height, holder.getTexture());
 	}
 	
 	@Override
 	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
 		GuiUtils.renderListShadow(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
 		GuiUtils.drawScrollingShadowText(graphics, font, header, 0, 0, width, (int)(height * 0.15F)-20, Align.CENTER, -1, 0);
 	}
 	
 	@Override
-	public void onClose() {
-		setScreen(parent);
+	protected void drawScaleComponents(GuiGraphicsExtractor graphics, OptionInstance<Integer> scale) {
+		int minY = (int)(height * 0.15F);
+		int current = scale.get();
+		drawUnalignedText(graphics, Component.literal("Scale"), minY + 34, minY-(font.lineHeight*2), Align.CENTER, -1);
+		drawUnalignedText(graphics, scale.toString.apply(current), minY + 34, minY-font.lineHeight, Align.CENTER, -1);	
 	}
 	
 	protected void bulkBackup(Mode mode) {
@@ -367,19 +379,19 @@ public class ConfigListScreen extends BaseCarbonScreen
 				pendingRequest = new BulkRequest(ObjectLists.singleton(config), Mode.LIST);
 				return;
 			}
-			setExternalScreen(new BackupSelectionScreen(Minecraft.getInstance().gui.screen(), holder, config, BackupManager.listBackups(config)));
+			openExternalScreen(new BackupSelectionScreen(Minecraft.getInstance().gui.screen(), holder, config, BackupManager.listBackups(config)));
 		}
 		
 		public void open() {
 			Minecraft mc = Minecraft.getInstance();
 			if(shouldCreatePick()) {
-				mc.gui.setScreen(new ConfigSelectScreen(mc.gui.screen(), holder, config));
+				openExternalScreen(new ConfigSelectScreen(mc.gui.screen(), holder, config));
 			}
 			else if(isInWorldConfig() && !mc.hasSingleplayerServer()) {
-				mc.gui.setScreen(new ConfigRequestScreen(holder, mc.gui.screen(), config));
+				openExternalScreen(new ConfigRequestScreen(holder, mc.gui.screen(), config));
 			}
 			else {
-				mc.gui.setScreen(new ConfigScreen(config, holder, mc.gui.screen()));				
+				openExternalScreen(new ConfigScreen(config, holder, mc.gui.screen()));				
 			}
 		}
 		
