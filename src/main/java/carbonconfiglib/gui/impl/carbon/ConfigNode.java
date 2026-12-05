@@ -47,6 +47,7 @@ public class ConfigNode implements IConfigFolderNode
 				children.add(new ConfigNode(sub, path.append(sub.getName())));
 			}
 			for(ConfigEntry<?> entry : section.getEntries()) {
+				if(!entry.isNotHidden()) continue;
 				children.add(new ConfigLeaf(entry, path.append(entry.getKey())));
 			}
 		}

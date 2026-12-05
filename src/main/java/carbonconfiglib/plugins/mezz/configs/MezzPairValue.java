@@ -117,7 +117,8 @@ public class MezzPairValue implements ICompoundNode, IValueActions {
 	
 	@Override
 	public boolean isUnsaved() { return !Arrays.equals(currentValues, savedValues); }
-	
+	@Override
+	public int getTempSize() { return previous.size(); }
 	@Override
 	public void setPrevious() {
 		System.arraycopy(getPrev(), 0, currentValues, 0, 3);
