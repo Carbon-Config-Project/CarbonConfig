@@ -363,7 +363,14 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 			isFocused = value;
 			onFocusedChanged();
 		}
-				
+		
+		@Override
+		public void setFocused(GuiEventListener pListener) {
+			if(getFocused() != null) getFocused().changeFocus(false);
+			super.setFocused(pListener);
+			if(getFocused() != null) getFocused().changeFocus(true);
+		}
+		
 		protected void onFocusedChanged() {
  		}
 		
