@@ -222,7 +222,7 @@ public class ConfigScreen extends BaseScalingScreen implements IElementContext, 
 	
 	@Override
 	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-		renderBackground(graphics, mouseX, mouseY, partialTicks);
+		super.renderBackground(graphics, mouseX, mouseY, partialTicks);
 		if(save != null) save.active = rootElement.needsSaving();
 		int minY = (int)(height * 0.15F);
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(0, width, 0, height, 0F, holder.getTexture());

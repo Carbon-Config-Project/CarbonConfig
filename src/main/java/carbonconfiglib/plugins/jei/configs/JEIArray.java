@@ -96,7 +96,7 @@ public class JEIArray implements IArrayNode
 	protected void reload() {
 		values.clear();
 		for(int i = 0;i<currentValues.size();i++) {
-			values.add(new JEIValue(null, name, tooltip, mode, range, type, currentValues.get(i), i >= defaults.size() ? null : defaults.get(i), suggestions, isValid, this::save).withAutosave());
+			values.add(new JEIValue(Integer.toString(i), name, tooltip, mode, range, type, currentValues.get(i), i >= defaults.size() ? null : defaults.get(i), suggestions, isValid, this::save).withAutosave());
 		}
 		autosave();
 	}
@@ -202,8 +202,9 @@ public class JEIArray implements IArrayNode
 		if(value == null) {
 			value = defaultValue;			
 		}
+		int size = currentValues.size();
 		currentValues.add(value);
-		values.add(new JEIValue(null, name, tooltip, mode, range, type, value, defaultValue, suggestions, isValid, this::save).withAutosave());
+		values.add(new JEIValue(Integer.toString(size), name, tooltip, mode, range, type, value, defaultValue, suggestions, isValid, this::save).withAutosave());
 		autosave();
 	}
 	
@@ -214,5 +215,5 @@ public class JEIArray implements IArrayNode
 		autosave();
 	}
 	@Override
-	public int indexOf(INode value) { return values.indexOf(value); }
+	public int indexOf(INode value) { return IArrayNode.indexOf(values, value); }
 }

@@ -320,6 +320,7 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 	}
 	
 	public void bindToSelf(E element) {
+		element.clearFocus();
 		element.itemheight = itemHeight;
 		element.owner = this;
 	}
@@ -388,6 +389,7 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 		public void clearFocus() {
 			children().forEach(this::clearFocus);
 			setFocused(null);
+			setFocused(false);
 		}
 		
 		private void clearFocus(GuiEventListener listener) {

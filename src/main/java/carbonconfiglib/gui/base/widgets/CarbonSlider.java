@@ -86,7 +86,7 @@ public class CarbonSlider extends CarbonBaseButton {
 	
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scroll) {
-		if(state.stepSize != 0 && active && visible) {
+		if(state.stepSize != 0 && active && visible && (!state.requiresFocus || isFocused())) {
 			state.set(get() + (long)(state.stepSize * scroll * (Screen.hasShiftDown() ? 10D : 1D) * (Screen.hasControlDown() ? 100D : 1D)));
 			return true;
 		}
