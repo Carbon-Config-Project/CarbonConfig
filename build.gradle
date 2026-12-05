@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'java-library'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '5.1.+'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
     id 'net.darkhax.curseforgegradle' version '1.1.15'
     id 'com.modrinth.minotaur' version '2.+'
 }
@@ -29,10 +29,13 @@ sourceSets {
 }
 
 minecraft {
-    mappings channel: 'official', version: '1.20'
+    mappings channel: 'official', version: '1.20.1'
     runs {
         client {
             workingDirectory project.file('run')
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            
             mods {
                 examplemod {
                     source sourceSets.main
@@ -81,9 +84,9 @@ repositories {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.20-46.0.14'
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
 //	implementation fg.deobf("curse.maven:the-one-probe-245211:3965693")
-	implementation fg.deobf("curse.maven:jei-238222:4581323")
+	implementation fg.deobf("curse.maven:jei-238222:8292131")
 	implementation fg.deobf("curse.maven:iceberg-520110:4953572")
     minecraftLibrary ':Primitive Collections-0.8.9'
     jarJar(group: 'com.github.Speiger', name: 'Primitive Collections', version: '[0.8,0.9)') {
