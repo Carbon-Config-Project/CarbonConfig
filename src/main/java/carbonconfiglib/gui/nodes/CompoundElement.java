@@ -15,6 +15,7 @@ import carbonconfiglib.gui.nodes.base.BaseElement;
 import carbonconfiglib.gui.nodes.base.IFolderNode;
 import carbonconfiglib.gui.nodes.base.NodeElement;
 import carbonconfiglib.utils.ParseResult;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import speiger.src.collections.objects.lists.ObjectArrayList;
@@ -100,6 +101,11 @@ public class CompoundElement extends NodeElement implements IFolderNode
 	@Override
 	public void renderRightPart(PoseStack stack, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
 		GuiUtils.drawScrollingShadowText(stack, font, Component.translatable("gui.carbonconfig.elements", node.getValues().size()), left+(desiredWidth>>1), top, (desiredWidth>>1)-2, height, Align.END, -1, sinceFullyVisible);
+	}
+	
+	@Override
+	public int calculateWidth(Font font) {
+		return font.width(Component.translatable("gui.carbonconfig.elements", node.getValues().size())) + 22;
 	}
 	
 	protected void onClick(Button button) {

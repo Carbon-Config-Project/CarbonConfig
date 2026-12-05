@@ -58,6 +58,11 @@ public abstract class NodeElement extends BaseElement
 	}
 	
 	@Override
+	protected boolean hasTemps() {
+		return node.getTempSize() > (isFocused() ? 2 : 1);
+	}
+	
+	@Override
 	protected void createTemp() {
 		node.createTemp();
 	}

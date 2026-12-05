@@ -99,7 +99,7 @@ public class ForgeArray implements IArrayNode
 	protected void reload() {
 		values.clear();
 		for(int i = 0;i<currentValues.size();i++) {
-			values.add(new ForgeValue(null, name, tooltip, settings, mode, type, range, currentValues.get(i), i >= defaults.size() ? null : defaults.get(i), () -> ObjectLists.empty(), isValid::apply, this::save).withAutosave());
+			values.add(new ForgeValue(Integer.toString(i), name, tooltip, settings, mode, type, range, currentValues.get(i), i >= defaults.size() ? null : defaults.get(i), () -> ObjectLists.empty(), isValid::apply, this::save).withAutosave());
 		}
 		autosave();
 	}
@@ -122,6 +122,9 @@ public class ForgeArray implements IArrayNode
 	public boolean isUnsaved() {
 		return !currentValues.equals(savedValues);
 	}
+	
+	@Override
+	public int getTempSize() { return previous.size(); }
 	
 	@Override
 	public void setPrevious() {
@@ -170,6 +173,7 @@ public class ForgeArray implements IArrayNode
 	public void deleteTempIfNeeded() {
 		if(previous.size() > 1 && getPrev().equals(currentValues)) {
 			previous.pop();
+			reload();
 		}
 	}
 	
@@ -202,8 +206,9 @@ public class ForgeArray implements IArrayNode
 		if(value == null) {
 			value = defaultValue;			
 		}
+		int size = currentValues.size();
 		currentValues.add(value);
-		values.add(new ForgeValue(null, name, tooltip, settings, mode, type, range, value, defaultValue, () -> ObjectLists.empty(), isValid::apply, this::save).withAutosave());
+		values.add(new ForgeValue(Integer.toString(size), name, tooltip, settings, mode, type, range, value, defaultValue, () -> ObjectLists.empty(), isValid::apply, this::save).withAutosave());
 		autosave();
 	}
 	
@@ -214,5 +219,5 @@ public class ForgeArray implements IArrayNode
 		autosave();
 	}
 	@Override
-	public int indexOf(INode value) { return values.indexOf(value); }
+	public int indexOf(INode value) { return IArrayNode.indexOf(values, value); }
 }

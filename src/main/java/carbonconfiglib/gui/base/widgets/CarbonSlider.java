@@ -86,7 +86,7 @@ public class CarbonSlider extends CarbonBaseButton {
 	
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scroll) {
-		if(state.stepSize != 0 && active && visible) {
+		if(state.stepSize != 0 && active && visible && (!state.requiresFocus || isFocused())) {
 			state.set(get() + (long)(state.stepSize * scroll * (Screen.hasShiftDown() ? 10D : 1D) * (Screen.hasControlDown() ? 100D : 1D)));
 			return true;
 		}
@@ -141,6 +141,7 @@ public class CarbonSlider extends CarbonBaseButton {
 		long maxValue;
 		long value;
 		long stepSize = 1L;
+		boolean requiresFocus;
 		LongFunction<Component> displayText = T -> Component.literal(NUMBERS.format(T));
 		Component prefix = Component.empty();
 		Component suffix = Component.empty();
@@ -189,6 +190,11 @@ public class CarbonSlider extends CarbonBaseButton {
 		
 		public SliderState setListener(Runnable run) {
 			listener = T -> run.run();
+			return this;
+		}
+		
+		public SliderState requireFocus(boolean value) {
+			requiresFocus = value;
 			return this;
 		}
 		

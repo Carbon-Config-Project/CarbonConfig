@@ -86,6 +86,14 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 		this.width = width;
 	}
 	
+	@Override
+	public void setFocused(GuiEventListener pListener) {
+		if(getFocused() == pListener) return;
+		if(getFocused() != null) getFocused().setFocused(false);
+		super.setFocused(pListener);
+		if(getFocused() != null) getFocused().setFocused(true);
+	}
+	
 	protected void scroll(int value) {
 		setScrollAmount(getScrollAmount() + (double)value);
 	}
@@ -138,7 +146,7 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 		E element = this.getEntryAtPos(mouseX, mouseY);
 		if(element != null) {
 			E prev = getFocused();
-			if(element.mouseClicked(mouseX, mouseY, button)) {
+			if(element.mouseClicked(mouseX, mouseY, button) && element.shouldTakeFocusAfterInteraction()) {
 				this.setFocused(element);
 				this.setDragging(true);
 				if(prev != null && prev != element) {
@@ -313,14 +321,16 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 		super.addEntryToTop(element);
 	}
 	
-	protected void bindToSelf(E element) {
+	public void bindToSelf(E element) {
+		element.clearFocus();
 		element.itemheight = itemHeight;
 		element.owner = this;
 	}
 	
 	public static abstract class DynamicEntry<E extends DynamicEntry<E>> extends ContainerObjectSelectionList.Entry<E> {
-		int itemheight;
+		int itemheight = 24;
 		protected CarbonDynamicList<E> owner;
+		protected boolean isFocused = false;
 		protected Font font = Minecraft.getInstance().font;
 		protected int[] location = new int[4];
 
@@ -340,9 +350,27 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 			return Objects.equals(owner.getEntryAtPos(pMouseX, pMouseY), this);
 		}
 		
+		public boolean shouldTakeFocusAfterInteraction() {
+			return true;
+		}
+		
+		protected boolean isFocused() {
+			return isFocused;
+		}
+		
+		protected void setFocused(boolean value) {
+			if(this.isFocused == value) return;
+			isFocused = value;
+			onFocusedChanged();
+		}
+				
+		protected void onFocusedChanged() {
+ 		}
+		
 		public void clearFocus() {
 			children().forEach(this::clearFocus);
 			setFocused(null);
+			setFocused(false);
 		}
 		
 		private void clearFocus(GuiEventListener listener) {

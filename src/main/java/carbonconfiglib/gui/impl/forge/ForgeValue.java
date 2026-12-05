@@ -86,6 +86,8 @@ public class ForgeValue implements IValueNode
 	@Override
 	public boolean isUnsaved() { return !Objects.equals(savedValue, current); }
 	@Override
+	public int getTempSize() { return previous.size(); }
+	@Override
 	public void setDefault() {
 		current = defaultValue; 
 		if(autosave) save();

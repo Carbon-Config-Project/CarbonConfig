@@ -31,10 +31,10 @@ import net.minecraft.network.chat.Component;
  */
 public class ColorElement extends ValueElement
 {
-	CarbonSlider red = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.red")).setListener(this::updateSliders)));
-	CarbonSlider green = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.green")).setListener(this::updateSliders)));
-	CarbonSlider blue = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.blue")).setListener(this::updateSliders)));
-	CarbonSlider alpha = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.alpha")).setListener(this::updateSliders)));
+	CarbonSlider red = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.red")).setListener(this::updateSliders).requireFocus(requiresFocus())));
+	CarbonSlider green = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.green")).setListener(this::updateSliders).requireFocus(requiresFocus())));
+	CarbonSlider blue = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.blue")).setListener(this::updateSliders).requireFocus(requiresFocus())));
+	CarbonSlider alpha = addChild(new CarbonSlider(0, 0, 0, 0, new SliderState(0, 0, 255).setPrefix(Component.translatable("gui.carbonconfig.color.alpha")).setListener(this::updateSliders).requireFocus(requiresFocus())));
 	CarbonEditBox text = addChild(new CarbonEditBox(getFont(), 0, 0, Integer.MAX_VALUE, 0));
 	ParseResult<Boolean> result;
 	boolean hasAlpha;
@@ -51,7 +51,7 @@ public class ColorElement extends ValueElement
 	@Override
 	public int getItemHeight() {
 		if(isForcingText()) return super.getItemHeight();
-		return (hasAlpha ? 50 : 38) + 20;
+		return (hasAlpha ? 50 : 38) + 25;
 	}
 
 	@Override
