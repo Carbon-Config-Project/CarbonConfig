@@ -158,6 +158,8 @@ public class CarbonCompound implements ICompoundNode, IValueActions
 	@Override
 	public boolean isUnsaved() { return !Objects.equals(savedValues, current); }
 	@Override
+	public int getTempSize() { return previous.size(); }
+	@Override
 	public void setDefault() {
 		current.clear();
 		current.putAll(defaultValue);

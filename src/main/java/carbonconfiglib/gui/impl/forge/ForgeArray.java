@@ -124,6 +124,9 @@ public class ForgeArray implements IArrayNode
 	}
 	
 	@Override
+	public int getTempSize() { return previous.size(); }
+	
+	@Override
 	public void setPrevious() {
 		currentValues.clear();
 		currentValues.addAll(getPrev());
@@ -170,6 +173,7 @@ public class ForgeArray implements IArrayNode
 	public void deleteTempIfNeeded() {
 		if(previous.size() > 1 && getPrev().equals(currentValues)) {
 			previous.pop();
+			reload();
 		}
 	}
 	
@@ -214,5 +218,5 @@ public class ForgeArray implements IArrayNode
 		autosave();
 	}
 	@Override
-	public int indexOf(INode value) { return values.indexOf(value); }
+	public int indexOf(INode value) { return IArrayNode.indexOf(values, value); }
 }

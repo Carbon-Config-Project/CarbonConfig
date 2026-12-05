@@ -68,6 +68,8 @@ public class MinecraftValue implements IValueNode
 	@Override
 	public boolean isUnsaved() { return !Objects.equals(current, savedValue); }
 	@Override
+	public int getTempSize() { return previous.size(); }
+	@Override
 	public void setDefault() {
 		current = defaultValue; 
 		if(autosave) save();
