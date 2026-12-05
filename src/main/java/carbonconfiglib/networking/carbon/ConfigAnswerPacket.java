@@ -51,6 +51,7 @@ public class ConfigAnswerPacket implements ICarbonPacket
 	public Type<? extends CustomPacketPayload> type() { return ID; }
 	
 	public void process(Player player) {
+		if(!player.level().isClientSide()) return;
 		IRequestReceiver.Impl.receiveData(id, new FriendlyByteBuf(Unpooled.wrappedBuffer(data)));
 	}
 }
