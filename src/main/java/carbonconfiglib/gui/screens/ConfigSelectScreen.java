@@ -17,7 +17,6 @@ import carbonconfiglib.gui.base.widgets.CarbonEditBox.TextState;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListEntry;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListState;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -169,7 +168,7 @@ public class ConfigSelectScreen extends BaseScalingScreen
 			}
 			IModConfig config = this.config.loadFromFile(file);
 			if(config == null) {
-				Minecraft.getInstance().gui.setScreen(parent);
+				openExternalScreen(parent);
 				return;
 			}
 			openExternalScreen(new ConfigScreen(config, holder, parent));

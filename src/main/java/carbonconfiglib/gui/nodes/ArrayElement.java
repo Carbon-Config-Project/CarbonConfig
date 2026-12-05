@@ -217,7 +217,6 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 			return false;
 		}
 		
-		
 		@Override
 		protected void createTemp() {
 		}

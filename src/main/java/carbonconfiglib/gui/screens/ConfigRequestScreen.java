@@ -67,7 +67,7 @@ public class ConfigRequestScreen extends BaseScalingScreen implements IRequestRe
 		if(!this.requestId.equals(requestId)) return;
 		if(result == null) return;
 		if(result.test(buf)) {
-			minecraft.gui.setScreen(new ConfigScreen(config, texture, getParentScreen()).withWalker(walker == null || walker.length <= 0 ? null : ObjectArrayList.wrap(walker)));
+			setScreen(new ConfigScreen(config, texture, getParentScreen()).withWalker(walker == null || walker.length <= 0 ? null : ObjectArrayList.wrap(walker)));
 			return;
 		}
 		openParent();
