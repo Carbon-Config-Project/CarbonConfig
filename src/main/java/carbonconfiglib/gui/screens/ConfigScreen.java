@@ -150,6 +150,12 @@ public class ConfigScreen extends BaseScalingScreen implements IElementContext, 
 	}
 	
 	@Override
+	protected void rebuildWidgets() {
+		renderWidth = 0;
+		super.rebuildWidgets();
+	}
+	
+	@Override
 	protected void setupScaleComponents() {
 		int minY = (int)(height * 0.15F);
 		button(minY + 44, minY - 18, 16, 16, Component.literal("<"), buttonDelta(false));
