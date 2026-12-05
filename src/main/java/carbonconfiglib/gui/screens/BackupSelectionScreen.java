@@ -15,7 +15,6 @@ import carbonconfiglib.gui.api.background.BackgroundTexture.BackgroundHolder;
 import carbonconfiglib.gui.base.helpers.Align;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
 import carbonconfiglib.gui.base.helpers.Icon;
-import carbonconfiglib.gui.base.screen.BaseCarbonScreen;
 import carbonconfiglib.gui.base.widgets.CarbonButton;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListEntry;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListState;
@@ -23,6 +22,7 @@ import carbonconfiglib.impl.internal.BackupManager;
 import carbonconfiglib.impl.internal.BackupManager.BackupEntry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.SystemToast.SystemToastIds;
@@ -32,7 +32,7 @@ import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.forgespi.language.IModInfo;
 
-public class BackupSelectionScreen extends BaseCarbonScreen
+public class BackupSelectionScreen extends BaseScalingScreen
 {
 	private static final String[] DATA_TYPES = new String[]{"B", "KB", "MB", "GB", "TB", "PB"};
 	private static final DecimalFormat FORMAT = new DecimalFormat("###,###.###", DecimalFormatSymbols.getInstance(Locale.ROOT));
@@ -40,10 +40,9 @@ public class BackupSelectionScreen extends BaseCarbonScreen
 	ListState<BackupListEntry> listState = new ListState<>();
 	BackgroundHolder holder;
 	Component header;
-	Screen parent;
 
 	public BackupSelectionScreen(Screen parent, BackgroundHolder holder, IModConfig config, List<BackupEntry> entries) {
-		this.parent = parent;
+		super(parent);
 		this.holder = holder;
 		header = Component.literal(ModList.get().getModContainerById(config.getModId()).map(ModContainer::getModInfo).map(IModInfo::getDisplayName).orElse(config.getModId())).append(" -> ").append(config.getConfigName());
 		for(BackupEntry target : entries) {
@@ -54,6 +53,7 @@ public class BackupSelectionScreen extends BaseCarbonScreen
 
 	@Override
 	protected void init() {
+		if(closing) return;
 		super.init();
 		int minX = (int)(width * 0.15F);
 		int maxX = (int)(width * 0.8F) - minX;
@@ -64,23 +64,34 @@ public class BackupSelectionScreen extends BaseCarbonScreen
 		button(-80, -35, 160, 20, Align.CENTER, Align.END, Component.translatable("gui.carbonconfig.back"), T -> onClose());
 	}
 	
+ 	@Override
+	protected void setupScaleComponents() {
+		int minY = (int)(height * 0.15F);
+		button(minY, minY - 18, 16, 16, Component.literal("<"), buttonDelta(false));
+		button(minY + 50, minY - 18, 16, 16, Component.literal(">"), buttonDelta(true));
+	}
+	
 	@Override
 	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.renderBackground(graphics, mouseX, mouseY, partialTicks);
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(0, width, 0, height, 0F, holder.getTexture());
 		GuiUtils.renderListOverlay(0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height, holder.getTexture());
 	}
 	
 	@Override
 	public void renderForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.renderForeground(graphics, mouseX, mouseY, partialTicks);
 		GuiUtils.renderListShadow(0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
 		GuiUtils.drawScrollingShadowText(graphics, font, header, 0, 0, width, (int)(height * 0.15F)-20, Align.CENTER, -1, 0);
 		GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.backup.header"), 0, 0, width, (int)(height * 0.15F)+20, Align.CENTER, -1, 0);
 	}
 	
-	@Override
-	public void onClose() {
-		setScreen(parent);
-	}
+	protected void drawScaleComponents(GuiGraphics graphics, OptionInstance<Integer> scale) {
+		int minY = (int)(height * 0.15F);
+		int current = scale.get();
+		drawUnalignedText(graphics, Component.literal("Scale"), minY + 34, minY-(font.lineHeight*2), Align.CENTER, -1);
+		drawUnalignedText(graphics, current == 0 ? Component.translatable("options.guiScale.auto") : Component.literal(Integer.toString(current)), minY + 34, minY-font.lineHeight, Align.CENTER, -1);	
+ 	}
 	
 	public static class BackupListEntry extends ListEntry<BackupListEntry> {
 		BackupSelectionScreen owner;

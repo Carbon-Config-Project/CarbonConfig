@@ -121,6 +121,9 @@ public class JEIArray implements IArrayNode
 	}
 	
 	@Override
+	public int getTempSize() { return previous.size(); }
+	
+	@Override
 	public void setPrevious() {
 		currentValues.clear();
 		currentValues.addAll(getPrev());

@@ -22,6 +22,7 @@ import carbonconfiglib.gui.base.widgets.DropDownMenu;
 import carbonconfiglib.gui.base.widgets.DropDownMenu.DropDownState;
 import carbonconfiglib.gui.base.widgets.ModLogo;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button.OnPress;
 import net.minecraft.client.gui.components.Renderable;
@@ -270,6 +271,10 @@ public class BaseCarbonScreen extends Screen
 			case START: return 0;
 			default: return 0;
 		}
+	}
+	
+	public Font getFont() {
+		return Minecraft.getInstance().font;
 	}
 	
 }
