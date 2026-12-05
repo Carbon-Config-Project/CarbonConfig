@@ -251,12 +251,12 @@ public class ConfigScreen extends BaseScalingScreen implements IElementContext, 
 		if(!rowOne.isScrollbarVisible() && !rowTwo.isEmpty()) {
 			GuiComponent.fill(matrix, startX+widthOne, minY, startX+widthOne+4, maxY, 0xFF000000);
 		}
-		int widthTwo = bigScreenMode.get() ? maxNeeded[0] + maxNeeded[1] + maxNeeded[2] : calculateWidth(1) + widthOne + 4;
+		int widthTwo = bigScreenMode.get() && renderWidth != width ? maxNeeded[0] + maxNeeded[1] + maxNeeded[2] : calculateWidth(1) + widthOne + 4;
 		if(rowTwo.isVisible() && !rowTwo.isScrollbarVisible() && !rowThree.isEmpty()) {
 			GuiComponent.fill(matrix, startX+widthTwo-4, minY, startX+widthTwo, maxY, 0xFF000000);
 		}
 		if(rowThree.isVisible()) {
-			int widthThree = bigScreenMode.get() ? maxNeeded[0] + maxNeeded[1] : (int)(renderWidth * totalWidth()) - 4;
+			int widthThree = bigScreenMode.get() && renderWidth != width ? maxNeeded[0] + maxNeeded[1] : (int)(renderWidth * totalWidth()) - 4;
 			GuiComponent.fill(matrix, startX+widthThree-2, minY, startX+widthThree+2, maxY, 0xFF000000);
 		}
 		if(renderWidth != width) {
