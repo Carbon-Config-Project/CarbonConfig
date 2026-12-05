@@ -44,7 +44,7 @@ public class StateSyncPacket implements ICarbonPacket
 	
 	@Override
 	public void process(Player player) {
-		if(source.isDedicatedServer()) CarbonConfig.NETWORK.onPlayerJoined(player, false);
+		if(!player.getLevel().isClientSide()) CarbonConfig.NETWORK.onPlayerJoined(player, false);
 		else EventHandler.INSTANCE.onServerJoinPacket(player);
 	}
 	

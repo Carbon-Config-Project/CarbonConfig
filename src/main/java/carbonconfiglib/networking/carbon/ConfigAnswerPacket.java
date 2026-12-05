@@ -49,6 +49,7 @@ public class ConfigAnswerPacket implements ICarbonPacket
 	
 	@Override
 	public void process(Player player) {
+		if(!player.getLevel().isClientSide()) return;
 		IRequestReceiver.Impl.receiveData(id, new FriendlyByteBuf(Unpooled.wrappedBuffer(data)));
 	}
 }
