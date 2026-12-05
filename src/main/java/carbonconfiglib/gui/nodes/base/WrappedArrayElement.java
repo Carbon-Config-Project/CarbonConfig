@@ -96,7 +96,7 @@ public class WrappedArrayElement extends BaseElement {
 		for(BaseElement child : children) {
 			count += child.getItemHeight();
 		}
-		return count;
+		return count + (children.size()*2);
 	}
 	
 	@Override
