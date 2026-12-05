@@ -49,7 +49,7 @@ public class ColorElement extends ValueElement
 	@Override
 	public int getHeight() {
 		if(isForcingText()) return super.getHeight();
-		return (hasAlpha ? 50 : 38) + 20;
+		return (hasAlpha ? 50 : 38) + 25;
 	}
 
 	@Override

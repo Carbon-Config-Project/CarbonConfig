@@ -84,7 +84,7 @@ public class WrappedArrayElement extends BaseElement {
 	public int calculateWidth(Font font) {
 		int count = 0;
 		for(BaseElement child : children) {
-			count = Math.max(count, child.getWidth());
+			count = Math.max(count, child.calculateWidth(font));
 		}
 		return count;
 	}
@@ -95,7 +95,7 @@ public class WrappedArrayElement extends BaseElement {
 		for(BaseElement child : children) {
 			count += child.getHeight();
 		}
-		return count;
+		return count + (children.size()*2);
 	}
 	
 	@Override
@@ -117,13 +117,12 @@ public class WrappedArrayElement extends BaseElement {
 			if(child.context == null) {
 				child.setContext(context);
 			}
-			int compHeight = child.getHeight();
 			child.setRightComponentsVisible(true);
 			child.setX(left);
 			child.setY(top);
 			child.setWidth(desiredWidth);
 			child.extractRightSide(graphics, mouseX, mouseY, selected, partialTicks, false, 1F, 0);
-			top += compHeight;
+			top += child.getHeight();
 		}
 		
 	}

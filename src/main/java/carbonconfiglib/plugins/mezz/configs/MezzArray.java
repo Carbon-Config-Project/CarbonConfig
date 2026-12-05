@@ -106,7 +106,7 @@ public class MezzArray implements IArrayNode, IValueActions {
 		if(innerSerializer instanceof IConfigKeyValueSerializer<?, ?, ?> map) {
 			return new MezzPairValue(Integer.toString(index), name, tooltip, mode, map, value, defaultValue, T -> isValid(index, T), this::save).withAutosave();
 		}
-		return new MezzValue(null, name, tooltip, mode, innerSerializer, value, defaultValue, T -> isValid(index, T), this::save).withAutosave();
+		return new MezzValue(Integer.toString(index), name, tooltip, mode, innerSerializer, value, defaultValue, T -> isValid(index, T), this::save).withAutosave();
 	}
 	
 	private ParseResult<?> isValid(int index, String value) {
