@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -11,9 +12,9 @@ import carbonconfiglib.CarbonConfig;
 import carbonconfiglib.gui.api.IModConfig;
 import carbonconfiglib.gui.api.background.BackgroundTexture.BackgroundHolder;
 import carbonconfiglib.gui.base.helpers.Align;
+import carbonconfiglib.gui.base.helpers.FeatureChecker;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
 import carbonconfiglib.gui.base.helpers.Icon;
-import carbonconfiglib.gui.base.screen.BaseCarbonScreen;
 import carbonconfiglib.gui.base.widgets.CarbonButton;
 import carbonconfiglib.gui.base.widgets.CarbonCheckBox.CheckBoxState;
 import carbonconfiglib.gui.base.widgets.CarbonEditBox.TextState;
@@ -26,10 +27,13 @@ import carbonconfiglib.gui.nodes.base.IFolderNode.IFolderController;
 import carbonconfiglib.gui.nodes.base.ISortableNode;
 import carbonconfiglib.impl.ReloadMode;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents.LiteralContents;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModInfo;
@@ -51,7 +55,7 @@ import speiger.src.collections.utils.Stack;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-public class ConfigScreen extends BaseCarbonScreen implements IElementContext, IFolderController
+public class ConfigScreen extends BaseScalingScreen implements IElementContext, IFolderController
 {
 	private static final Comparator<BaseElement> SPECIAL_SORTER = (K, V) -> {
 		int sort = (V instanceof FolderElement ? 1 : 0) - (K instanceof FolderElement ? 1 : 0);
@@ -62,7 +66,6 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	Component display;
 	IModConfig configs;
 	FolderElement rootElement;
-	Screen parent;
 	TextState searchState = new TextState().setCallback(this::applySearch).setMaxLength(255).setSuggestion(I18n.get("gui.carbonconfig.search"));
 	ListState<BaseElement> rowOne = new ListState<BaseElement>().setParentRowWidth().setDragListener(this::onSwapped);
 	ListState<BaseElement> rowTwo = new ListState<BaseElement>().setParentRowWidth().setDragListener(this::onSwapped);
@@ -70,7 +73,7 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	@SuppressWarnings("unchecked")
 	ListState<BaseElement>[] all = new ListState[] {rowOne, rowTwo, rowThree};
 	CheckBoxState bulkEdit = new CheckBoxState(false, Icon.NOT_DEFAULT).setCallback(T -> onBulkEdit(T.getValue())).setTooltip(Component.translatable("gui.carbonconfig.bulkedit"));
-	CheckBoxState autoSave = new CheckBoxState(CarbonConfig.AUTO_SAVE.get(), Icon.AUTO_SAVE).setCallback(T -> onNodeChanged()).setTooltip(Component.translatable("gui.carbonconfig.autosave"));
+	CheckBoxState autoSave = new CheckBoxState(CarbonConfig.AUTO_SAVE.get(), Icon.AUTO_SAVE).setCallback(T -> {onNodeChanged(); updateAutoSave();}).setTooltip(Component.translatable("gui.carbonconfig.autosave"));
 	CheckBoxState layerMode = new CheckBoxState(true, Icon.PAGE_MODE).setCallback(T -> recalculateNode()).withTooltip(T -> Component.translatable(T.getState().getValue() ? "gui.carbonconfig.layout.normal" : "gui.carbonconfig.layout.wide"));
 	CarbonButton save;
 	Stack<List<BaseElement>> visibleChildren = new ObjectArrayList<>();
@@ -79,38 +82,53 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	List<String> walker = null;
 	BaseElement tooltipFocused;
 	ReloadMode notifiedMode;
+	FeatureChecker tooltipMode = new FeatureChecker(CarbonConfig.HOVER_TOOLTIP);
+	FeatureChecker scaleIndicators = new FeatureChecker(CarbonConfig.SCALE_INDICATORS);
+	FeatureChecker bigScreenMode = new FeatureChecker(CarbonConfig.BIG_SCREEN_MODE);
+	int[] maxNeeded = new int[3];
+	int renderWidth;
+	int startX;
+	int lastEntrySize = 400;
 	
 	public ConfigScreen(IModConfig configs, BackgroundHolder holder, Screen parent) {
-		this.parent = parent;
+		super(parent);
 		this.holder = holder;
 		this.configs = configs;
 		display = Component.literal(ModList.get().getModContainerById(configs.getModId()).map(ModContainer::getModInfo).map(IModInfo::getDisplayName).orElse(configs.getModId())).append(" -> ").append(configs.getConfigName());
 		addElement(rootElement = new FolderElement(configs.getRootNode()));
 		recalculateNode();
+		setScaleCallback(this::recalculateNode);
 	}
 
 	@Override
 	protected void init() {
+		if(closing) return;
 		super.init();
+		if(renderWidth == 0) {
+			int required = lastEntrySize + maxNeeded[0];
+			if(required < width && bigScreenMode.get()) renderWidth = required;
+			else renderWidth = width;
+		}
 		int minY = (int)(height * 0.15F);
-		int maxY = (int)(height * 0.8F) - minY;
+		int maxY = (tooltipMode.get() ? height : (int)(height * 0.8F)) - minY;
 		
+		startX = renderWidth != width && bigScreenMode.get() ? Align.CENTER.alignStart(0, width, renderWidth) : 0;
 		int searchWidth = (int)(width * 0.3F);
-		
 		int widthOne = calculateWidth(0);
 		int widthTwo = calculateWidth(1);
 		int widthThree = calculateWidth(2);
 		modlogo(2, 2, minY - 4, minY - 4);
-		listArea(0, minY, widthOne, maxY, rowOne);
-		listArea(widthOne+4, minY, widthTwo, maxY, rowTwo);
-		listArea(widthTwo + 8 + widthOne, minY, widthThree, maxY, rowThree);
+		listArea(startX, minY, widthOne, maxY, rowOne);
+		listArea(startX+widthOne+4, minY, widthTwo, maxY, rowTwo);
+		listArea(startX+widthTwo + 8 + widthOne, minY, widthThree, maxY, rowThree);
 		iconButton(minY, minY - 22, 20, 20, Align.START, Align.START, Icon.HOME, T -> onClose()).withTooltip(Component.translatable("gui.carbonconfig.home"));
 		checkbox(minY + 22, minY - 22, 20, 20, layerMode);
+
+		
 		text(-(searchWidth >> 1), minY - 20, searchWidth, 16, Align.CENTER, Align.START, searchState);
 		checkbox(-89, minY - 20, 18, 18, Align.END, Align.START, bulkEdit);
 		checkbox(-69, minY - 20, 18, 18, Align.END, Align.START, autoSave);
 		save = iconButton(-49, minY - 20, 18, 18, Align.END, Align.START, Icon.SAVE, T -> save()).setPadding(0).withTooltip(Component.translatable("gui.carbonconfig.save"));
-		
 		if(walker != null) {
 			Deque<String> dequeue = new ArrayDeque<String>(walker);
 			while(!dequeue.isEmpty()) {
@@ -131,6 +149,13 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 		}
 	}
 	
+	@Override
+	protected void setupScaleComponents() {
+		int minY = (int)(height * 0.15F);
+		button(minY + 44, minY - 18, 16, 16, Component.literal("<"), buttonDelta(false));
+		button(minY + 94, minY - 18, 16, 16, Component.literal(">"), buttonDelta(true));
+	}
+	
 	public ConfigScreen withWalker(List<String> walker) {
 		this.walker = walker;
 		return this;
@@ -141,6 +166,9 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	}
 	
 	private float columnWidth(int index, int size) {
+		if(renderWidth < width && bigScreenMode.get()) {
+			return (float)maxNeeded[index] / renderWidth;
+		}
 		switch(size) {
 			case 2: return totalWidth() * (index == 0 ? 0.4F : 0.6F);
 			case 3: return totalWidth() / size;
@@ -150,21 +178,16 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	
 	private int calculateWidth(int index) {
 		if(index == 2) {
-			if(rowThree.isEmpty()) return (int)(width - 8);
-			return (int)((width - (int)(width * (columnWidth(index-2, 3) + columnWidth(index-2, 3)))) - 8);
+			if(rowThree.isEmpty()) return (int)(renderWidth - 8);
+			return (int)((renderWidth - (int)(renderWidth * (columnWidth(index-2, 3) + columnWidth(index-1, 3)))) - 8);
 		}
-		if(!all[index+1].isEmpty()) return (int)(width * columnWidth(index, countFilledList()) - 3);
-		return (int)((width - (int)(width * (index == 0 ? 0F : columnWidth(index-1, 2)))) - 8);
-	}
-	
-	@Override
-	public void tick() {
-		super.tick();
+		if(!all[index+1].isEmpty()) return (int)(renderWidth * columnWidth(index, countFilledList()) - 3);
+		return (int)((renderWidth - (int)(renderWidth * (index == 0 ? 0F : columnWidth(index-1, 2)))) - 8);
 	}
 	
 	@Override
 	public int calculateSegmentWidth(int layer) {
-		return (int)(width * columnWidth(layer, countFilledList()) - 4);
+		return (int)(renderWidth * columnWidth(layer, countFilledList()) - 4);
 	}
 	
 	private int countFilledList() {
@@ -182,9 +205,9 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			setScreen(new MultiChoiceScreen(T -> {
 				if(T.isMain()) {
 					save();
-					setScreen(parent);
+					openParent();
 				}
-				else if(T.isOther()) setScreen(parent);
+				else if(T.isOther()) openParent();
 				else if(T.isCancel()) setScreen(current);
 			}, 
 			Component.translatable("gui.carbonconfig.warn.changed"), 
@@ -194,33 +217,48 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			Component.translatable("gui.carbonconfig.warn.changed.back")));
 			return;
 		}
-		setScreen(parent);
+		openParent();
 	}
 	
 	@Override
 	public void drawBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
+		if(tooltipMode.hasUpdated()) init();
+		if(bigScreenMode.hasUpdated()) {
+			recalculateNode();
+			init();
+		}
 		if(save != null) save.active = rootElement.needsSaving();
 		int minY = (int)(height * 0.15F);
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(0, width, 0, height, 0F, holder.getTexture());
-		GuiUtils.renderListOverlay(0, width, minY, (int)(height * 0.8F), width, height, holder.getTexture());
+		GuiUtils.renderListOverlay(0, width, minY, height, width, height, holder.getTexture());
 	}
 	
 	@Override
 	public void drawForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
+		int minY = (int)(height * 0.15F);
+		int maxY = tooltipMode.get() ? height : (int)(height * 0.8F);
+		
 		drawText(graphics, display, 0, -centerY + 3, Align.CENTER, -1);
-		GuiUtils.renderListShadow(0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
+		GuiUtils.renderListShadow(0, width, minY, maxY, width, height);
 		int widthOne = calculateWidth(0);
 		if(!rowOne.isScrollbarVisible() && !rowTwo.isEmpty()) {
-			graphics.fill(widthOne, (int)(height * 0.15F), widthOne+4, (int)(height * 0.8F), 0xFF000000);
+			graphics.fill(startX+widthOne, minY, startX+widthOne+4, maxY, 0xFF000000);
 		}
-		int widthTwo = calculateWidth(1) + widthOne + 4;
+		int widthTwo = bigScreenMode.get() ? maxNeeded[0] + maxNeeded[1] + maxNeeded[2] : calculateWidth(1) + widthOne + 4;
 		if(rowTwo.isVisible() && !rowTwo.isScrollbarVisible() && !rowThree.isEmpty()) {
-			graphics.fill(widthTwo, (int)(height * 0.15F), widthTwo+4, (int)(height * 0.8F), 0xFF000000);
+			graphics.fill(startX+widthTwo-4, minY, startX+widthTwo, maxY, 0xFF000000);
 		}
 		if(rowThree.isVisible()) {
-			int widthThree = (int)(width * totalWidth()) - 4;
-			graphics.fill(widthThree, (int)(height * 0.15F), widthThree+4, (int)(height * 0.8F), 0xFF000000);
+			int widthThree = bigScreenMode.get() ? maxNeeded[0] + maxNeeded[1] : (int)(renderWidth * totalWidth()) - 4;
+			graphics.fill(startX+widthThree-2, minY, startX+widthThree+2, maxY, 0xFF000000);
 		}
+		if(renderWidth != width) {
+			graphics.fill(startX-4, (int)(height * 0.15F), startX, maxY, 0xFF000000);
+			graphics.fill(startX+renderWidth-4, minY, startX+renderWidth, maxY, 0xFF000000);
+		}
+		if(tooltipMode.get()) return;
 		graphics.fill(0, (int)(height * 0.8F), width, height, 0xFF1C1C1C);
 		boolean found = false;
 		for(int i = 2;i>=0;i--) {
@@ -236,6 +274,62 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			drawTooltip(tooltipFocused, graphics);
 		}
 		graphics.fill(0, (int)(height * 0.85F), width, (int)(height * 0.85F+2), 0xFF000000);
+	}
+	
+	@Override
+	protected void drawScaleComponents(GuiGraphics graphics, OptionInstance<Integer> scale) {
+		int minY = (int)(height * 0.15F);
+		int current = scale.get();
+		drawUnalignedText(graphics, Component.literal("Scale"), minY + 78, minY-(font.lineHeight*2), Align.CENTER, -1);
+		drawUnalignedText(graphics, scale.toString.apply(current), minY + 78, minY-font.lineHeight, Align.CENTER, -1);	
+	}
+	
+	@Override
+	public void collectTooltips(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, Consumer<Component> tooltips) {
+		if(!tooltipMode.get()) return;
+		BaseElement element = null;
+		for(int i = 2;i>=0;i--) {
+			if(all[i].isVisible()) {
+				if(all[i].getOwner() != null && all[i].getOwner().getHovered() != null) {
+					BaseElement entry = all[i].getOwner().getHovered(); 
+					int minX = all[i].getOwner().getX();
+					int maxX = minX + calculateSegmentWidth(i)-4;
+					if(mouseX < minX || mouseX >= maxX) continue;
+					element = entry;
+					break;
+				}
+			}
+		}
+		if(element != null) {
+			Component text = element.getName();
+			if(text != null) {
+				String raw = element.getNodeName();
+				if(raw != null) text = text.copy().append("("+raw+")");
+				tooltips.accept(text);
+			}
+			text = element.getTooltip();
+			if(text != null) {
+				clearEmptyLine(text);
+				tooltips.accept(text);
+			}
+		}
+	}
+	
+	protected void clearEmptyLine(Component component) {
+		while(true) {
+			if(component instanceof MutableComponent mutable) {
+				List<Component> siblings = mutable.getSiblings();
+				if(siblings.isEmpty()) return;
+				Component child = siblings.get(siblings.size()-1);
+				if(child.getContents() instanceof LiteralContents contents && contents.text().trim().isEmpty()) {
+					siblings.remove(siblings.size()-1);
+					continue;
+				}
+				else clearEmptyLine(child);
+				return;
+			}
+			return;
+		}
 	}
 	
 	private void drawTooltip(BaseElement element, GuiGraphics graphics) {
@@ -291,7 +385,7 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			toPop = pickedNode.size() - toPop;
 			for(int i = 0;i<toPop;i++) {
 				visibleChildren.pop();
-				pickedNode.pop();
+				pickedNode.pop().onChildrenClosed();
 				search.pop();
 			}
 		}
@@ -300,8 +394,9 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			if(index != max && visibleChildren.size() > 1+index) {
 				for(int i = 0,m=max-index;i<m && visibleChildren.size() > 1;i++) {
 					visibleChildren.pop();
-					pickedNode.pop();
+					BaseElement el = pickedNode.pop();
 					search.pop();
+					if(!reload) el.onChildrenClosed();
 				}
 			}
 			addElement(node);
@@ -352,9 +447,11 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 			all[i].setDraggable(false).clear().search("");
 		}
 		int max = layerMode.getValue() ? 3 : 2;
+		int widthRequired = lastEntrySize;
 		for(int i = 0,offset = Math.min(visibleChildren.size()-1, max-1);i<max && i < visibleChildren.size();i++) {
 			all[i].replace(processElements(i, pickedNode.peek(offset), visibleChildren.peek(offset))).search(search.peek(offset));
 			offset--;
+			widthRequired += maxNeeded[i];
 		}
 		for(int i = 2;i>=0;i--) {
 			if(!all[i].isEmpty()) {
@@ -364,6 +461,9 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 				break;
 			}
 		}
+		
+		if(widthRequired < width && bigScreenMode.get()) renderWidth = widthRequired;
+		else renderWidth = width;
 		searchState.setSilentValue(search.top());
 		//Lets pull a Skyrim. Because reloading the GUI from scratch simply works better than applying the new Positions
 		//LIKE WHAT THE FUCK....
@@ -373,9 +473,13 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	}
 	
 	private List<BaseElement> processElements(int index, BaseElement owner, List<BaseElement> data) {
+		int max = 0;
 		for(int i = 0,m=data.size();i<m;i++) {
-			data.get(i).setLayer(index);
+			BaseElement element = data.get(i);
+			element.setLayer(index);
+			max = Math.max(max, element.calculateWidth(getFont()) + 10);
 		}
+		maxNeeded[index] = (int)(max);
 		if(!(owner instanceof ISortableNode)) {
 			data.sort(SPECIAL_SORTER);			
 		}
@@ -414,6 +518,11 @@ public class ConfigScreen extends BaseCarbonScreen implements IElementContext, I
 	public void onNodeChanged() {
 		if(!autoSave.getValue()) return;
 		save();
+	}
+	
+	private void updateAutoSave() {
+		CarbonConfig.AUTO_SAVE.set(autoSave.getValue());
+		CarbonConfig.saveConfig();
 	}
 	
 	private void save() {

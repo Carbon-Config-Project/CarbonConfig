@@ -13,13 +13,12 @@ import carbonconfiglib.gui.api.IModConfig.WorldConfigTarget;
 import carbonconfiglib.gui.api.background.BackgroundTexture.BackgroundHolder;
 import carbonconfiglib.gui.base.helpers.Align;
 import carbonconfiglib.gui.base.helpers.GuiUtils;
-import carbonconfiglib.gui.base.screen.BaseCarbonScreen;
 import carbonconfiglib.gui.base.widgets.CarbonButton;
 import carbonconfiglib.gui.base.widgets.CarbonEditBox.TextState;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListEntry;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListState;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -42,23 +41,22 @@ import net.minecraft.world.level.storage.LevelSummary;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-public class ConfigSelectScreen extends BaseCarbonScreen
+public class ConfigSelectScreen extends BaseScalingScreen
 {
 	ListState<WorldElement> listState = new ListState<>();
 	TextState searchState = new TextState().setSuggestion(I18n.get("gui.carbonconfig.search")).setCallback(listState::search);
 	BackgroundHolder holder;
 	Component header;
-	Screen parent;
 	
 	public ConfigSelectScreen(Screen parent, BackgroundHolder holder, IModConfig config) {
-		this.parent = parent;
+		super(parent);
 		this.holder = holder;
 		header = Component.translatable("gui.carbonconfig.select_world");
 		for(IConfigTarget target : config.getPotentialFiles()) {
 			listState.add(new WorldElement(config, target, holder, parent));
 		}
 	}
-
+	
 	@Override
 	protected void init() {
 		super.init();
@@ -75,6 +73,13 @@ public class ConfigSelectScreen extends BaseCarbonScreen
 	}
 	
 	@Override
+	protected void setupScaleComponents() {
+		int minY = (int)(height * 0.15F);
+		button(minY, minY - 18, 16, 16, Component.literal("<"), buttonDelta(false));
+		button(minY + 50, minY - 18, 16, 16, Component.literal(">"), buttonDelta(true));
+	}
+	
+	@Override
 	public void drawBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(0, width, 0, height, 0F, holder.getTexture());
 		GuiUtils.renderListOverlay(0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height, holder.getTexture());
@@ -87,8 +92,11 @@ public class ConfigSelectScreen extends BaseCarbonScreen
 	}
 	
 	@Override
-	public void onClose() {
-		setScreen(parent);
+	protected void drawScaleComponents(GuiGraphics graphics, OptionInstance<Integer> scale) {
+		int minY = (int)(height * 0.15F);
+		int current = scale.get();
+		drawUnalignedText(graphics, Component.literal("Scale"), minY + 34, minY-(font.lineHeight*2), Align.CENTER, -1);
+		drawUnalignedText(graphics, scale.toString.apply(current), minY + 34, minY-font.lineHeight, Align.CENTER, -1);
 	}
 	
 	@Override
@@ -163,10 +171,10 @@ public class ConfigSelectScreen extends BaseCarbonScreen
 			}
 			IModConfig config = this.config.loadFromFile(file);
 			if(config == null) {
-				Minecraft.getInstance().setScreen(parent);
+				openExternalScreen(parent);
 				return;
 			}
-			Minecraft.getInstance().setScreen(new ConfigScreen(config, holder, parent));
+			openExternalScreen(new ConfigScreen(config, holder, parent));
 		}
 		
 		private void loadIcon(Path iconFile) {

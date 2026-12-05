@@ -10,6 +10,7 @@ import carbonconfiglib.gui.base.helpers.GuiUtils;
 import carbonconfiglib.gui.base.screen.BaseCarbonScreen;
 import carbonconfiglib.gui.base.widgets.CarbonButton;
 import carbonconfiglib.gui.nodes.base.NodeElement;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,6 +50,11 @@ public class CustomCompoundElement extends NodeElement
 	public void setEditable(boolean value) {}
 	@Override
 	protected boolean isValue() { return false; }
+	
+	@Override
+	public int calculateWidth(Font font) {
+		return font.width(shouldRenderIndex() ? Component.literal(index(node)+": ") : node.getName());
+	}
 	
 	@Override
 	public void renderLeftPart(GuiGraphics graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {

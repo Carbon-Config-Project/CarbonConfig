@@ -87,13 +87,19 @@ public class CarbonConfig
 	public static final CarbonNetwork NETWORK = new CarbonNetwork();
 	public static BooleanSupplier MOD_GUI = () -> false;
 	public static BiPredicate<Integer, Integer> DEPENDENCY_VIEWER = (K, V) -> false;
-	ConfigHandler handler;
+	static ConfigHandler handler;
 	public static BoolValue FORGE_SUPPORT; 
 	public static BoolValue OVERWRITE_FORGE;
 	public static BoolValue FORCE_CUSTOM_BACKGROUND;
 	public static EnumValue<BackgroundTypes> BACKGROUNDS;
 	public static BoolValue INGAME_BACKGROUND;
 	public static BoolValue AUTO_BACKUP;
+	public static BoolValue EDIT_BUTTON;
+	public static BoolValue FLATTEN_COMPOUNDS;
+	public static BoolValue BIG_SCREEN_MODE;
+	public static BoolValue HOVER_TOOLTIP;
+	public static BoolValue HOVER_HIGHLIGHTER;
+	public static BoolValue SCALE_INDICATORS;
 	public static BoolValue BACKUP_TOASTS;
 	public static BoolValue AUTO_SAVE;
 	public static HashSetCache<String> MODS_DISABLED;
@@ -123,17 +129,27 @@ public class CarbonConfig
 			OVERWRITE_FORGE = section.addBool("overwrite-neoforge-config-guis", true, 
 					"Enables that Forge Config GUIs get overwritten by Carbon", 
 					"This has a couple upsides such as:", 
-					"\t- You can edit world specific configs without opening them", 
-					"\t- Edit Multiplayer Configs inside servers (assuming permission)",
-					"\t- And Edit Server sided Common Configs (assuming permissions)",
-					"\tOn top of the bigger customization.");
+					"   - You can edit world specific configs without opening them", 
+					"   - Edit Multiplayer Configs inside servers (assuming permission)",
+					"   - And Edit Server sided Common Configs (assuming permissions)",
+					"   On top of the bigger customization.");
 			ArrayValue blacklist = section.addArray("mod-blacklist", new String[0], 
 					"Disables these mods from carbon configs Gui System.",
 					"This is mainly if a mod doesn't play well with Carbon Config it can be disabled/ignored",
 					"List of Blacklisted ModIds").withFilter(ModList.get()::isLoaded).setRequiredReload(ReloadMode.GAME).forceSuggestions(true).addSuggestionProvider(ModProvider.INSTANCE);
-			BACKGROUNDS = section.addEnum("custom-background", BackgroundTypes.RAW_IRON, BackgroundTypes.class, "Allows to pick for a Custom Background for Configs that use the default Background");
-			FORCE_CUSTOM_BACKGROUND = section.addBool("force-custom-background", false, "Allows to force your Selected Background to be used everywhere instead of just default Backgrounds");
-			INGAME_BACKGROUND = section.addBool("ingame-background", false, "Allows to set if the background is always visible or only if you are not in a active world");
+			
+			ConfigSection customization = config.add("customization");
+			EDIT_BUTTON = customization.addBool("edit-button", false, "Defines if a Edit button should be used instead of AutoFocus to make value editing possible");
+			FLATTEN_COMPOUNDS = customization.addBool("flatten-small-compounds", true, "Defines if compounds with less than 5 entries get flattened into a single entry for accessiblity");
+			BIG_SCREEN_MODE = customization.addBool("big-screen-mode", false, 
+					"Defines if the screen is very large that the Screen gets trimmed to the max it needs",
+					"That means each column gets as wide as it needs to be and it the rest is shrunken together");
+			HOVER_TOOLTIP = customization.addBool("hover-tooltip", false, "Defines if the Tooltip should be at the dedicated section at the bottom or if it should be a popup tooltip");
+			SCALE_INDICATORS = customization.addBool("enable-scale-indicators", true, "Enables the Scale indicators within the config screen");
+			HOVER_HIGHLIGHTER = customization.addBool("enable-hover-highlighter", true, "Enables a Highlight which entry your mouse is over");
+			BACKGROUNDS = customization.addEnum("custom-background", BackgroundTypes.RAW_IRON, BackgroundTypes.class, "Allows to pick for a Custom Background for Configs that use the default Background");
+			FORCE_CUSTOM_BACKGROUND = customization.addBool("force-custom-background", false, "Allows to force your Selected Background to be used everywhere instead of just default Backgrounds");
+			INGAME_BACKGROUND = customization.addBool("ingame-background", false, "Allows to set if the background is always visible or only if you are not in a active world");
 			handler = CONFIGS.createConfig(config, ConfigSettings.withConfigType(ConfigType.CLIENT).withAutomations(AutomationType.AUTO_LOAD));
 			MODS_DISABLED = HashSetCache.create(blacklist, handler);
 			handler.register();
@@ -298,6 +314,10 @@ public class CarbonConfig
 		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 		if (server.isSingleplayer() && server.isSingleplayerOwner(player.getGameProfile())) return true;
 		return player.hasPermissions(permissionLevel);
+	}
+	
+	public static void saveConfig() {
+		handler.save();
 	}
 
 	public void onCommonLoad(FMLCommonSetupEvent event) {

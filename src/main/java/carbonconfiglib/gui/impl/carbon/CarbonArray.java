@@ -151,6 +151,9 @@ public class CarbonArray implements IArrayNode, IValueActions
 	}
 	
 	@Override
+	public int getTempSize() { return previous.size(); }
+	
+	@Override
 	public void setPrevious() {
 		currentValues.clear();
 		currentValues.addAll(getPrev());
