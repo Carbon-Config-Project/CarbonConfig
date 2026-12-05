@@ -47,7 +47,7 @@ public class StateSyncPacket implements ICarbonPacket
 	
 	@Override
 	public void process(EntityPlayer player) {
-		if(source.isServer()) {
+		if(!player.worldObj.isRemote) {
 			CarbonConfig.NETWORK.onPlayerJoined(player, false);
 			CarbonConfig.NETWORK.setPermissions(commands);
 		}

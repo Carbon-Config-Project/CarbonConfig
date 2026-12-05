@@ -57,6 +57,7 @@ public class ConfigAnswerPacket implements ICarbonPacket
 	
 	@Override
 	public void process(EntityPlayer player) {
+		if(!player.worldObj.isRemote) return;
 		processClient();
 	}
 	
