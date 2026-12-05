@@ -99,6 +99,7 @@ public class SyncPacket implements ICarbonPacket
 	
 	public ReloadMode processEntry(PlayerEntity player) {
 		if(entries.isEmpty()) return null;
+		if((player.world.isRemote ? SyncType.SERVER_TO_CLIENT : SyncType.CLIENT_TO_SERVER) != type) return null;
 		ConfigHandler cfg = CarbonConfig.CONFIGS.getConfig(identifier);
 		if(cfg == null) {
 			CarbonConfig.LOGGER.warn("Received packet for ["+identifier+"] which didn't exist!");
