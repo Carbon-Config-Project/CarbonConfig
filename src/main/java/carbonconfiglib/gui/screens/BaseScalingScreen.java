@@ -73,12 +73,12 @@ public abstract class BaseScalingScreen extends BaseCarbonScreen implements ISca
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawBackground(GuiGraphicsExtractor graphics) {
 		if(scaleIndicators.hasUpdated()) init();
 	}
 	
 	@Override
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawForeground(GuiGraphicsExtractor graphics) {
 		if(scaleIndicators.get()) {
 			drawScaleComponents(graphics, getMinecraft().options.guiScale());
 		}

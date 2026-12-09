@@ -20,7 +20,6 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import speiger.src.collections.ints.functions.consumer.IntIntConsumer;
 import speiger.src.collections.objects.lists.ObjectArrayList;
@@ -127,7 +126,7 @@ public class CarbonList<T extends ListEntry<T>> extends CarbonDynamicList<T> imp
 	}
 	
 	public void setScrollAmount(double value, boolean force) {
-		float actualValue = (float)Mth.clamp(value, 0, maxScrollAmount());
+		float actualValue = (float)Math.clamp(value, 0, maxScrollAmount());
 		state.setScrollAmount(actualValue);
 		if(force) state.scrollAmount.forceFinish();
 	}
@@ -138,14 +137,14 @@ public class CarbonList<T extends ListEntry<T>> extends CarbonDynamicList<T> imp
 	}
 	
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		boolean finished = state.scrollAmount.isDone();
-		state.scrollAmount.update(partialTicks);
+		state.scrollAmount.update(graphics.partialTicks());
 		super.setScrollAmount(state.scrollAmount.getValue());
 		if(!finished) {
-			handleDragging(mouseX, mouseY);
+			handleDragging(graphics.mouseX(), graphics.mouseY());
 		}
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+		super.extractWidgetRenderState(graphics);
 	}
 	
 	public void applySearch(String search) {
@@ -197,7 +196,7 @@ public class CarbonList<T extends ListEntry<T>> extends CarbonDynamicList<T> imp
 		@Override
 		public List<? extends NarratableEntry> narratables() { return ObjectLists.empty(); }
 		@Override
-		public abstract void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks);
+		public abstract void extractContent(GuiGraphicsExtractor graphics, boolean selected);
 	}
 	
 	public static class ListState<T extends ListEntry<T>> {

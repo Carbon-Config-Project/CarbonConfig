@@ -8,10 +8,10 @@ import carbonconfiglib.gui.base.helpers.ITooltipProvider;
 import carbonconfiglib.gui.base.helpers.Icon.IconPair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -83,10 +83,10 @@ public class CarbonCheckBox extends AbstractButton implements ITooltipProvider {
 	}
 	
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		boolean notVanilla = state.getIcon() != null;
-		Identifier location = isMouseOver(mouseX, mouseY) ? (!notVanilla && selected() ? SELECTED_HIGHLIGHTED : HIGLIGHTED) : (!notVanilla && selected() ? SELECTED : NORMAL);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, location, getX(), getY(), width, height);
+		Identifier location = isMouseOver(graphics.mouseX(), graphics.mouseY()) ? (!notVanilla && selected() ? SELECTED_HIGHLIGHTED : HIGLIGHTED) : (!notVanilla && selected() ? SELECTED : NORMAL);
+		graphics.blitSprite(GuiPipeline.TEXTURED, location, getX(), getY(), width, height);
 		if(notVanilla) {
 			GuiUtils.drawTextureRegion(graphics, getX()+2, getY()+2, width-4, height-4, selected() ? state.getIcon().active() : state.getIcon().inactive(), 16, 16);
 		}

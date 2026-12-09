@@ -69,7 +69,7 @@ public class MenuScreen extends BaseCarbonScreen {
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawBackground(GuiGraphicsExtractor graphics) {
 		drawArea(graphics, menuX, menuY-2, realWidth-1, realHeight-5);
 	}
 	
@@ -185,7 +185,7 @@ public class MenuScreen extends BaseCarbonScreen {
 		}
 		
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean selected) {
 			lastY = getContentY();
 			List<FormattedCharSequence> sequence = font.split(item.name(), 180);
 			int baseY = Align.CENTER.alignStart(getContentY(), getContentHeight(), height(sequence.size()));

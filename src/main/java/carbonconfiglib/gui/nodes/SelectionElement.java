@@ -100,23 +100,23 @@ public class SelectionElement extends ValueElement
 	
 	@Override
 	protected void setRightComponentsVisible(boolean value) {
-		values.visible = value;
-		text.visible = !values.visible && value;
+		values.setVisible(value);
+		text.setVisible(!values.isVisible() && value);
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		values.setX(left);
 		values.setY(top);
 		values.setWidth(desiredWidth);
 		values.setHeight(height);
-		values.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		values.extractRenderState(graphics);
 		
 		text.setX(left);
 		text.setY(top);
 		text.setWidth(desiredWidth);
 		text.setHeight(height);
-		text.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		text.extractRenderState(graphics);
 	}
 	
 }

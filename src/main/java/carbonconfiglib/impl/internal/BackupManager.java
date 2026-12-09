@@ -25,13 +25,13 @@ import carbonconfiglib.gui.api.IRequestReceiver;
 import carbonconfiglib.gui.api.background.BackgroundTexture;
 import carbonconfiglib.gui.base.screen.BaseCarbonScreen;
 import carbonconfiglib.gui.screens.BackupSelectionScreen;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FileUtil;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.loading.FMLPaths;
 import speiger.src.collections.objects.lists.ObjectArrayList;
@@ -139,7 +139,7 @@ public class BackupManager {
 	}
 	
 	private static String sanitizeName(String id) {
-		for(char c0 : SharedConstants.ILLEGAL_FILE_CHARACTERS) {
+		for(char c0 : FileUtil.ILLEGAL_FILE_CHARACTERS) {
 			id = id.replace(c0, '_');
 		}
 		return id.replaceAll("[./\"]", "_").replaceAll("\\W+", "_");

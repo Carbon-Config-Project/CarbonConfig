@@ -67,7 +67,7 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 	@Override
 	public void setEditable(boolean value) {}
 	@Override
-	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, node.getName(), left, top, width-23, height, Align.START, -1, sinceFullyVisible);
 		boolean active = context.isElementActive(this);
 		button.setMessage(Component.literal(active ? "◀" : "▶"));
@@ -76,11 +76,11 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 		button.setY(top);
 		button.setWidth(20);
 		button.setHeight(height);
-		button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		button.extractRenderState(graphics);
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.elements", node.size()), left, top, desiredWidth-2, height, Align.END, -1, sinceFullyVisible);
 	}
 	
@@ -191,7 +191,7 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 		
 		@Override
 		protected void setRightComponentsVisible(boolean value) {
-			selector.visible = value;
+			selector.setVisible(value);
 		}
 		
 		@Override
@@ -253,15 +253,15 @@ public class ArrayElement extends NodeElement implements IFolderNode, ISortableN
 		@Override
 		public void setEditable(boolean value) {}
 		@Override
-		public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected) {
 			GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.array.next"), left, top, width, height, Align.START, -1, 0);
 		}
 
 		@Override
-		public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 			selector.setX(left + (int)(desiredWidth * 0.18F));
 			selector.setY(top);
-			selector.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			selector.extractRenderState(graphics);
 		}
 		
 		protected void onElementSelected(List<Suggestion> elements) {

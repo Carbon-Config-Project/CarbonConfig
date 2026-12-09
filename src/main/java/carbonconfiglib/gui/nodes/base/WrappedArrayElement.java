@@ -84,7 +84,7 @@ public class WrappedArrayElement extends BaseElement {
 	public int calculateWidth(Font font) {
 		int count = 0;
 		for(BaseElement child : children) {
-			count = Math.max(count, child.getWidth());
+			count = Math.max(count, child.calculateWidth(font));
 		}
 		return count;
 	}
@@ -95,7 +95,7 @@ public class WrappedArrayElement extends BaseElement {
 		for(BaseElement child : children) {
 			count += child.getHeight();
 		}
-		return count;
+		return count + (children.size() * 2);
 	}
 	
 	@Override
@@ -107,12 +107,12 @@ public class WrappedArrayElement extends BaseElement {
 	}
 	
 	@Override
-	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, shouldRenderIndex() ? Component.literal(index(node)+": ") : node.getName(), left, top, width, height, Align.START, -1, sinceFullyVisible);
 	}
 
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		for(BaseElement child : children) {
 			if(child.context == null) {
 				child.setContext(context);
@@ -122,7 +122,7 @@ public class WrappedArrayElement extends BaseElement {
 			child.setX(left);
 			child.setY(top);
 			child.setWidth(desiredWidth);
-			child.extractRightSide(graphics, mouseX, mouseY, selected, partialTicks, false, 1F, 0);
+			child.extractRightSide(graphics, selected, false, 1F, 0);
 			top += compHeight;
 		}
 		

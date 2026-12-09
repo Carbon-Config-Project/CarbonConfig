@@ -29,7 +29,6 @@ import carbonconfiglib.utils.Helpers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -114,13 +113,13 @@ public class ModDependencyScreen extends BaseCarbonScreen
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		if(pos != null && (pos.x() != mouseX || pos.z() != mouseY)) {
-			int diffX = pos.x() - mouseX;
-			int diffY = pos.z() - mouseY;
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		if(pos != null && (pos.x() != graphics.mouseX() || pos.z() != graphics.mouseY())) {
+			int diffX = pos.x() - graphics.mouseX();
+			int diffY = pos.z() - graphics.mouseY();
 			x -= diffX / scale;
 			y -= diffY / scale;
-			pos = new ChunkPos(mouseX, mouseY);
+			pos = new ChunkPos(graphics.mouseX(), graphics.mouseY());
 		}
 		extractMenuBackground(graphics);
 		int bottomSpace = 75;
@@ -152,7 +151,7 @@ public class ModDependencyScreen extends BaseCarbonScreen
 		stack.scale(scale, scale);
 		int radius = 10;
 		float textScale = Math.min(2.5F, 1F / scale);
-		float quadScale = Mth.clamp(textScale, 1F, 2F)*0.75F;
+		float quadScale = Math.clamp(textScale, 1F, 2F)*0.75F;
 		for(ModNode node : nodes) {
 			int x = (int)(node.x + this.x);
 			int y = (int)(node.y + this.y);
@@ -184,7 +183,7 @@ public class ModDependencyScreen extends BaseCarbonScreen
 	
 	private void drawNode(GuiGraphicsExtractor graphics, ModNode source, boolean dep, int requiredColor, int optionalColor) {
 		float textScale = Math.min(2.5F, 1F / scale);
-		float quadScale = Mth.clamp(textScale, 1F, 2F)*0.75F;
+		float quadScale = Math.clamp(textScale, 1F, 2F)*0.75F;
 		float radius = (dep ? 2.5F : -2.5F) * quadScale;
 		for(Map.Entry<ModNode, Boolean> entry : (dep ? source.dependencies : source.dependants).entrySet()) {
 			ModNode child = entry.getKey();
@@ -194,14 +193,14 @@ public class ModDependencyScreen extends BaseCarbonScreen
 	}
 	
 	@Override
-	public void collectTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, Consumer<Component> tooltips) {
+	public void collectTooltips(GuiGraphicsExtractor graphics, Consumer<Component> tooltips) {
 		double radius = 10 * scale;
 		float xOff = x * scale;
 		float yOff = y * scale;
 		for(ModNode node : nodes) {
 			int x = (int)(node.x * scale) + centerX;
 			int y = (int)(node.y * scale) + centerY;
-			if(mouseX >= x-radius+xOff && mouseX <= x+radius+xOff && mouseY >= y-radius+yOff && mouseY <= y+radius+yOff) {
+			if(graphics.mouseX() >= x-radius+xOff && graphics.mouseX() <= x+radius+xOff && graphics.mouseY() >= y-radius+yOff && graphics.mouseY() <= y+radius+yOff) {
 				tooltips.accept(Component.literal(ModList.get().getModContainerById(node.id()).map(ModContainer::getModInfo).map(IModInfo::getDisplayName).orElse(Helpers.firstLetterUppercase(node.id()))));
 				if(node instanceof DependencyNode) {
 					tooltips.accept(Component.translatable("gui.carbonconfig.dependency.missing"));
@@ -306,7 +305,7 @@ public class ModDependencyScreen extends BaseCarbonScreen
 	
 	@Override
 	public boolean mouseScrolled(double pMouseX, double pMouseY, double scrollX, double scrollY) {
-		scale = Mth.clamp(scale - (float)scrollY * 0.01F * (minecraft.hasShiftDown() ? 10 : 1F), 0.025F, 2F);
+		scale = Math.clamp(scale - (float)scrollY * 0.01F * (minecraft.hasShiftDown() ? 10 : 1F), 0.025F, 2F);
 		return true;
 	}
 	

@@ -72,15 +72,15 @@ public class BackupSelectionScreen extends BaseScalingScreen
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		super.drawBackground(graphics);
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(graphics, 0, width, 0, height, 0F, holder.getTexture());
 		GuiUtils.renderListOverlay(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height, holder.getTexture());
 	}
 	
 	@Override
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
+	public void drawForeground(GuiGraphicsExtractor graphics) {
+		super.drawForeground(graphics);
 		GuiUtils.renderListShadow(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
 		GuiUtils.drawScrollingShadowText(graphics, font, header, 0, 0, width, (int)(height * 0.15F)-20, Align.CENTER, -1, 0);
 		GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.backup.header"), 0, 0, width, (int)(height * 0.15F)+20, Align.CENTER, -1, 0);
@@ -134,7 +134,7 @@ public class BackupSelectionScreen extends BaseScalingScreen
 		}
 		
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean selected) {
 			GuiUtils.drawTextureRegion(graphics, getContentX(), Align.CENTER.alignStart(getContentY(), getContentHeight(), 22), 22, 22, Icon.TYPE_ICON.get(config.getConfigType()), 16, 16);
 			graphics.text(font, Component.translatable("gui.carbonconfig.backup.entry", entry.getFileName()), getContentX()+25, getContentY()+2, -1);
 			
@@ -144,10 +144,10 @@ public class BackupSelectionScreen extends BaseScalingScreen
 			int right = getContentRight();
 			load.setX(right - 39);
 			load.setY((int)Align.CENTER.alignStart(getContentY(), getContentHeight(), 18));
-			load.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			load.extractRenderState(graphics);
 			delete.setX(right - 20);
 			delete.setY((int)Align.CENTER.alignStart(getContentY(), getContentHeight(), 18));
-			delete.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			delete.extractRenderState(graphics);
 		}
 		
 		private Component createDuration(Duration duration) {

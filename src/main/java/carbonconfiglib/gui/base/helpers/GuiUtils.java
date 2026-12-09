@@ -5,7 +5,7 @@ import carbonconfiglib.gui.base.states.CircleRenderState;
 import carbonconfiglib.gui.base.states.LineRenderState;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -158,8 +158,8 @@ public class GuiUtils
 	
 	public static void renderListOverlay(GuiGraphicsExtractor graphics, int x0, int x1, int y0, int y1, int width, int height, BackgroundTexture texture) {
 		int color = texture.getForegroundBrightness();
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture.getForegroundTexture(), x0, 0, 0F, 0F, width, y0, 32, 32, ARGB.color(255, color, color, color));
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture.getForegroundTexture(), x0, y1, 0F, 0F, width, height, 32, 32, ARGB.color(255, color, color, color));
+		graphics.blit(GuiPipeline.TEXTURED, texture.getForegroundTexture(), x0, 0, 0F, 0F, width, y0, 32, 32, ARGB.color(255, color, color, color));
+		graphics.blit(GuiPipeline.TEXTURED, texture.getForegroundTexture(), x0, y1, 0F, 0F, width, height, 32, 32, ARGB.color(255, color, color, color));
 	}
 	
 	public static void renderListShadow(GuiGraphicsExtractor graphics, int x0, int x1, int y0, int y1, int width, int height) {
@@ -175,7 +175,7 @@ public class GuiUtils
 		int width = x1 - x0;
 		int height = y1 - y0;
 		int color = texture.getBackgroundBrightness();
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture.getBackgroundTexture(), x0, y0, (float)(x1 + xScroll), (float)(y1 + yScroll), width, height, width, height, 32, 32, ARGB.color(255, color, color, color));
+		graphics.blit(GuiPipeline.TEXTURED, texture.getBackgroundTexture(), x0, y0, (float)(x1 + xScroll), (float)(y1 + yScroll), width, height, width, height, 32, 32, ARGB.color(255, color, color, color));
 	}
 	
 	public static void drawFrame(GuiGraphicsExtractor graphics, int minX, int minY, int maxX, int maxY, int color, int width) {

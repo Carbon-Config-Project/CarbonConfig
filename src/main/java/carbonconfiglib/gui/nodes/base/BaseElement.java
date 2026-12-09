@@ -118,20 +118,20 @@ public abstract class BaseElement extends ListEntry<BaseElement>
 	protected boolean containsSearch(String searchString) { return getName().getString().toLowerCase(Locale.ROOT).contains(searchString); }
 	
 	@Override
-	public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public final void extractContent(GuiGraphicsExtractor graphics, boolean selected) {
 		if(!isInFullView() || sinceFullyVisible == 0L) sinceFullyVisible = GuiUtils.currentMillseconds();
-		if(edit == null && (owner.getFocused() != this) && isOverChild(mouseX, mouseY)) {
+		if(edit == null && (owner.getFocused() != this) && isOverChild(graphics.mouseX(), graphics.mouseY())) {
 			owner.setFocused(this);
 		}
 		if(owner.getHovered() == this && CarbonConfig.HOVER_HIGHLIGHTER.get()) graphics.fill(getX()-1, getContentY(), getX() + getWidth()+1, getContentBottom(), 0x44FFFFFF);		
 		int leftWidth = context.calculateSegmentWidth(layer)-4;
-		extractLeftPart(graphics, getX(), getContentY(), leftWidth, getContentHeight(), mouseX, mouseY, selected, partialTicks);
+		extractLeftPart(graphics, getX(), getContentY(), leftWidth, getContentHeight(), selected);
 		if(context.isAtTop(layer)) {
 			if(!right) {
 				right = true;
 				setRightComponentsVisible(true);
 			}
-			extractRightSide(graphics, mouseX, mouseY, selected, partialTicks, showControls(), 0.5F, leftWidth);
+			extractRightSide(graphics, selected, showControls(), 0.5F, leftWidth);
 		}
 		else if(right) {
 			right = false;
@@ -139,18 +139,18 @@ public abstract class BaseElement extends ListEntry<BaseElement>
 		}
 	}
 	
-	public final void extractRightSide(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks, boolean showControls, float usedArea, int leftWidth) {
+	public final void extractRightSide(GuiGraphicsExtractor graphics, boolean selected, boolean showControls, float usedArea, int leftWidth) {
 		if(!showControls) {
 			int totalWidth = getContentWidth()-leftWidth-10;
 			int desiredWidth = Math.min((int)(totalWidth * usedArea), totalWidth);
-			extractRightPart(graphics, getX()+leftWidth+8, getContentY(), desiredWidth, totalWidth, getContentHeight(), mouseX, mouseY, selected, partialTicks);
+			extractRightPart(graphics, getX()+leftWidth+8, getContentY(), desiredWidth, totalWidth, getContentHeight(), selected);
 			return;
 		}
 		int controlWidth = 80 + (allowSuggestions() && !getSuggestions().isEmpty() ? 20 : 0);
 		int totalWidth = getContentWidth()-leftWidth-10-controlWidth;
 		int desiredWidth = Math.min((int)((totalWidth + controlWidth) * usedArea), totalWidth);
-		extractControls(graphics, getContentRight()-controlWidth, getContentY(), controlWidth, getContentHeight(), mouseX, mouseY, selected, partialTicks);
-		extractRightPart(graphics, getX()+leftWidth+8, getContentY(), desiredWidth, totalWidth, getContentHeight(), mouseX, mouseY, selected, partialTicks);
+		extractControls(graphics, getContentRight()-controlWidth, getContentY(), controlWidth, getContentHeight(), selected);
+		extractRightPart(graphics, getX()+leftWidth+8, getContentY(), desiredWidth, totalWidth, getContentHeight(), selected);
 	}
 	
 	protected boolean isOverChild(int mouseX, int mouseY) {
@@ -212,30 +212,30 @@ public abstract class BaseElement extends ListEntry<BaseElement>
 	public abstract Component getTooltip();
 	public abstract int calculateWidth(Font font);
 	
-	public abstract void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks);
+	public abstract void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected);
 	
-	public abstract void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks);
+	public abstract void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected);
 	
-	public void extractControls(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractControls(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected) {
 		int right = left + width - 19;
-		if(!extract(delete, right, top, height, null, graphics, mouseX, mouseY, partialTicks)) {
-			extract(reload, right, top, height, null, graphics, mouseX, mouseY, partialTicks);
+		if(!extract(delete, right, top, height, null, graphics)) {
+			extract(reload, right, top, height, null, graphics);
 		}
 		
-		extract(revert, right-20, top, height, () -> isChanged() || hasTemps(), graphics, mouseX, mouseY, partialTicks);
-		extract(reset, right-40, top, height, this::isNotDefault, graphics, mouseX, mouseY, partialTicks);
-		extract(edit, right-60, top, height, null, graphics, mouseX, mouseY, partialTicks);
+		extract(revert, right-20, top, height, () -> isChanged() || hasTemps(), graphics);
+		extract(reset, right-40, top, height, this::isNotDefault, graphics);
+		extract(edit, right-60, top, height, null, graphics);
 		if(allowSuggestions() && !getSuggestions().isEmpty()) {
-			extract(suggestion, right-(edit != null ? 80 : 60), top, height, null, graphics, mouseX, mouseY, partialTicks);
+			extract(suggestion, right-(edit != null ? 80 : 60), top, height, null, graphics);
 		}
 	}
 	
-	private boolean extract(AbstractWidget widget, int x, int y, int height, BooleanSupplier active, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	private boolean extract(AbstractWidget widget, int x, int y, int height, BooleanSupplier active, GuiGraphicsExtractor graphics) {
 		if(widget == null) return false;
 		widget.setX(x);
 		widget.setY((int)Align.CENTER.alignStart(y, height, widget.getHeight()));
 		if(active != null) widget.active = active.getAsBoolean();
-		widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		widget.extractRenderState(graphics);
 		return true;
 	}
 	

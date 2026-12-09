@@ -4,16 +4,16 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.util.Mth;
 
-public record LineRenderState(RenderPipeline pipeline, Matrix3x2f pose, float startX, float startY, float endX, float endY, float width, int color, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements GuiElementRenderState {
-	public LineRenderState(RenderPipeline pipeline, Matrix3x2f pose, float startX, float startY, float endX, float endY, float width, int color, @Nullable ScreenRectangle scissorArea) {
+public record LineRenderState(GuiPipeline pipeline, Matrix3x2f pose, float startX, float startY, float endX, float endY, float width, int color, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements GuiElementRenderState {
+	public LineRenderState(GuiPipeline pipeline, Matrix3x2f pose, float startX, float startY, float endX, float endY, float width, int color, @Nullable ScreenRectangle scissorArea) {
 		this(pipeline, pose, startX, startY, endX, endY, width, color, scissorArea, getBounds(startX, startY, endX, endY, pose, scissorArea));
 	}
 	

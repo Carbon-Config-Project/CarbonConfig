@@ -28,7 +28,7 @@ public class ModLogo extends CarbonButton
 	}
 	
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		GuiUtils.drawTextureRegion(graphics, getX(), getY(), width, height, Icon.LOGO, 400, 400);
 	}
 	

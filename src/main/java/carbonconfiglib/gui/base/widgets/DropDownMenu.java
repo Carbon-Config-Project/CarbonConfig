@@ -22,9 +22,9 @@ import carbonconfiglib.gui.base.widgets.CarbonList.ListMultiState;
 import carbonconfiglib.gui.base.widgets.CarbonList.ListState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import speiger.src.collections.objects.lists.ObjectArrayList;
 
@@ -78,22 +78,22 @@ public class DropDownMenu<T> extends CarbonButton {
 	
 	@Override
 	@SuppressWarnings("rawtypes")
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		if(state.isSimpleButton()) {
 			Icon icon = state.getIcon();
 			if(icon != null) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(active, isHoveredOrFocused()), getX(), getY(), width, height);
+				graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(active, isHighlighted()), getX(), getY(), width, height);
 				icon.drawIcon(graphics, getX()+2, getY()+2, width-4, height-4, state.iconWidth, state.iconHeight, -1);
 				return;
 			}
-			super.extractContents(graphics, mouseX, mouseY, partialTick);
+			super.extractContents(graphics);
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
 		boolean open = mc.gui.screen() instanceof DropDownScreen drop && drop.owner == this;
 		boolean up = open && ((DropDownScreen)mc.gui.screen()).isUp();
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(active, isHoveredOrFocused() || open), getX(), getY(), width-14, height);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(active, isHoveredOrFocused() || open), getX()+width-15, getY(), 15, height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(active, isHighlighted() || open), getX(), getY(), width-14, height);
+		graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(active, isHighlighted() || open), getX()+width-15, getY(), 15, height);
 		GuiUtils.drawScrollingShadowText(graphics, mc.font, getMessage(), getX()+2, getY(), width-18, height, Align.CENTER, this.active ? -1 : -6250336, hash);
 		GuiUtils.drawScrollingShadowText(graphics, mc.font, Component.literal(open ? (up ? "▲" : "▼") : "◀"), getX()+width-13, getY(), 11, height, Align.CENTER, this.active ? -1 : -6250336, hash);
 	}
@@ -167,7 +167,7 @@ public class DropDownMenu<T> extends CarbonButton {
 		}
 		
 		@Override
-		public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		public void drawBackground(GuiGraphicsExtractor graphics) {
 			if(reOpen) {
 				reOpen = false;
 				getMinecraft().gui.popScreenLayer();
@@ -217,7 +217,7 @@ public class DropDownMenu<T> extends CarbonButton {
 		}
 		
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean selected) {
 			if(owner.getHovered() == this) {
 				owner.extractSelection(graphics, this, GuiUtils.brighter(getSelectionColor(false), 0.8F), getSelectionBackgroundColor());
 			}
@@ -227,7 +227,7 @@ public class DropDownMenu<T> extends CarbonButton {
 				renderer.setY(getY()+1);
 				renderer.setWidth(getWidth()-2);
 				renderer.setHeight(getHeight()-2);
-				renderer.extractContent(graphics, mouseX, mouseY, selected, partialTicks);
+				renderer.extractContent(graphics, selected);
 				return;
 			}
 			GuiUtils.drawScrollingShadowText(graphics, font, text, getContentX(), getContentY(), getContentWidth(), getContentHeight(), Align.CENTER, -1, Objects.hashCode(data));

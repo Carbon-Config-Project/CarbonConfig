@@ -47,7 +47,7 @@ public class StringElement extends ValueElement
 	
 	@Override
 	protected void setRightComponentsVisible(boolean value) {
-		text.visible = value;
+		text.setVisible(value);
 	}
 	
 	private void onTextChanged(String value) {
@@ -64,11 +64,11 @@ public class StringElement extends ValueElement
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		text.setX(left);
 		text.setY(top);
 		text.setWidth(desiredWidth);
 		text.setHeight(height);
-		text.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		text.extractRenderState(graphics);
 	}
 }

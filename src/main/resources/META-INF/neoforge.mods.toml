@@ -19,12 +19,12 @@ license="Apache-2.0"
 	[[dependencies.carbonconfig]]
 		modId="neoforge"
 		required=true
-		versionRange="[26.3,)"
+		versionRange="[26.4,)"
 		ordering="NONE"
 		side="BOTH"
 	[[dependencies.carbonconfig]]
 		modId="minecraft"
 		required=true
-		versionRange="[26.3,)"
+		versionRange="[26.4,)"
 		ordering="NONE"
 		side="BOTH"

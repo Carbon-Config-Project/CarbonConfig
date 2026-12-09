@@ -101,15 +101,15 @@ public class ConfigListScreen extends BaseScalingScreen
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		super.drawBackground(graphics);
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(graphics, 0, width, 0, height, 0F, holder.getTexture());
 		GuiUtils.renderListOverlay(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height, holder.getTexture());
 	}
 	
 	@Override
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
+	public void drawForeground(GuiGraphicsExtractor graphics) {
+		super.drawForeground(graphics);
 		GuiUtils.renderListShadow(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
 		GuiUtils.drawScrollingShadowText(graphics, font, header, 0, 0, width, (int)(height * 0.15F)-20, Align.CENTER, -1, 0);
 	}
@@ -220,7 +220,7 @@ public class ConfigListScreen extends BaseScalingScreen
 		}
 		
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {			
+		public void extractContent(GuiGraphicsExtractor graphics, boolean selected) {			
 			GuiUtils.drawScrollingText(graphics, font, label, getContentX(), getContentY(), getContentWidth(), getContentHeight(), Align.CENTER, -1, 0);
 		}
 	}
@@ -289,7 +289,7 @@ public class ConfigListScreen extends BaseScalingScreen
 		}
 		
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean selected) {
 			if(pendingRequest != null && !pendingRequest.isStillWorking()) {
 				pendingRequest = null;
 				updateBackup();
@@ -304,27 +304,27 @@ public class ConfigListScreen extends BaseScalingScreen
 			int right = left + width;
 			open.setX(right - (70 + (reset != null ? 60 : 0)));
 			open.setY((int)Align.CENTER.alignStart(top, height, open.getHeight()));
-			open.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			open.extractRenderState(graphics);
 			if(reset != null) {
 				reset.setX(right - 89);
 				reset.setY((int)Align.CENTER.alignStart(top, height, reset.getHeight()));
 				reset.active = !config.isDefault();
-				reset.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+				reset.extractRenderState(graphics);
 				
 				backup.setX(right - 68);
 				backup.setY((int)Align.CENTER.alignStart(top, height, backup.getHeight()));
 				backup.active = isNotRequesting();
-				backup.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+				backup.extractRenderState(graphics);
 				
 				restore.setX(right - 47);
 				restore.setY((int)Align.CENTER.alignStart(top, height, restore.getHeight()));
 				restore.active = isNotRequesting() && hasBackups();
-				restore.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+				restore.extractRenderState(graphics);
 				
 				listBackups.setX(right - 26);
 				listBackups.setY((int)Align.CENTER.alignStart(top, height, listBackups.getHeight()));
 				listBackups.active = isNotRequesting() && hasBackups();
-				listBackups.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+				listBackups.extractRenderState(graphics);
 			}
 		}
 		

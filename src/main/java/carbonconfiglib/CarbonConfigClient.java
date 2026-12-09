@@ -9,7 +9,6 @@ import carbonconfiglib.api.ConfigType;
 import carbonconfiglib.config.ConfigHandler;
 import carbonconfiglib.gui.api.IModConfig;
 import carbonconfiglib.gui.api.background.BackgroundTexture;
-import carbonconfiglib.gui.base.states.CarbonRenderPipelines;
 import carbonconfiglib.gui.screens.ConfigListScreen;
 import carbonconfiglib.gui.screens.ConfigRequestScreen;
 import carbonconfiglib.gui.screens.ConfigScreen;
@@ -39,7 +38,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.modlist.ModListScreen;
 import net.neoforged.neoforge.common.NeoForge;
@@ -56,7 +54,6 @@ public class CarbonConfigClient {
 		bus.addListener(this::onClientLoad);
 		bus.addListener(this::registerKeys);
 		bus.addListener(this::onResourceReloadRegister);
-		bus.addListener(this::registerPipelines);
 		NeoForge.EVENT_BUS.addListener(this::onKeyPressed);
 		NeoForge.EVENT_BUS.addListener(this::onScreenKeyPressed);
 	}
@@ -187,11 +184,6 @@ public class CarbonConfigClient {
 		BulkSyncPacket packet = BulkSyncPacket.create(CarbonConfig.CONFIGS.getConfigsToSync(), SyncType.CLIENT_TO_SERVER, true);
 		if(packet == null) return;
 		CarbonConfig.NETWORK.sendToServer(packet);
-	}
-	
-	
-	public void registerPipelines(RegisterRenderPipelinesEvent event) {
-		event.registerPipeline(CarbonRenderPipelines.GUI);
 	}
 	
 	@SubscribeEvent

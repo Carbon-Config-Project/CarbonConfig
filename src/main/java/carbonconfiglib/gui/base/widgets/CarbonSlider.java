@@ -12,9 +12,9 @@ import carbonconfiglib.gui.base.helpers.GuiUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -98,11 +98,11 @@ public class CarbonSlider extends CarbonBaseButton {
 	}
 	
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 	      Minecraft minecraft = Minecraft.getInstance();
 	      Font font = minecraft.font;
-	      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.disabled(), getX(), getY(), width, height);
-	      this.renderBg(graphics, minecraft, mouseX, mouseY);
+	      graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.disabled(), getX(), getY(), width, height);
+	      this.renderBg(graphics, minecraft, graphics.mouseX(), graphics.mouseY());
 	      int j = this.active ? -1 : -6250336;
 	      GuiUtils.drawScrollingText(graphics, font, getMessage(), getX(), getY()+1, width, height, Align.CENTER, j | Mth.ceil(this.alpha * 255.0F) << 24, 0);
 	}
@@ -110,7 +110,7 @@ public class CarbonSlider extends CarbonBaseButton {
 	protected void renderBg(GuiGraphicsExtractor graphics, Minecraft mc, int mouseX, int mouseY) {
 		int color = isActive() ? -1 : ARGB.colorFromFloat(0.5F, 0.5F, 0.5F, 1F);
 		double range = getProgress();
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(true, isActive() && isHoveredOrFocused()), this.getX() + (int)(range * (float)(this.width - 8)), getY(), 8, height, color);
+		graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(true, isActive() && isHighlighted()), this.getX() + (int)(range * (float)(this.width - 8)), getY(), 8, height, color);
 	}
 	
 	public static class SliderState {

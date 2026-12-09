@@ -49,7 +49,7 @@ public class BooleanElement extends ValueElement
 	
 	@Override
 	protected void setRightComponentsVisible(boolean value) {
-		box.visible = value;
+		box.setVisible(value);
 	}
 	
 	private void onCallback(CheckBoxState state) {
@@ -57,9 +57,9 @@ public class BooleanElement extends ValueElement
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		box.setX(left);
 		box.setY((int)Align.CENTER.alignStart(top, height, box.getHeight()));
-		box.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		box.extractRenderState(graphics);
 	}
 }

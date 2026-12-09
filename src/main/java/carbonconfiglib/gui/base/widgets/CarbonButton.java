@@ -7,8 +7,8 @@ import carbonconfiglib.gui.base.helpers.GuiUtils;
 import carbonconfiglib.gui.base.helpers.Icon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
@@ -66,18 +66,18 @@ public class CarbonButton extends CarbonBaseButton {
 	}
 	
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		if(selected) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(active, isHovered()), getX(), getY(), width, height, ARGB.colorFromFloat(1F, 0.5F, 0.5F, 0.5F));
-		else graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(active, isHovered()), getX(), getY(), width, height);
+	protected void extractContents(GuiGraphicsExtractor graphics) {
+		if(selected) graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(active, isHovered()), getX(), getY(), width, height, ARGB.colorFromFloat(1F, 0.5F, 0.5F, 0.5F));
+		else graphics.blitSprite(GuiPipeline.TEXTURED, SPRITES.get(active, isHovered()), getX(), getY(), width, height);
 		
 		if(highlighted) graphics.fill(getX()+2, getY()+2, getX()+getWidth()-2, getY()+getHeight()-2, 0x33FFFFFF);
 		
-		if(icon.isPresent()) renderIcon(graphics, mouseX, mouseY, partialTick);
+		if(icon.isPresent()) renderIcon(graphics);
 		GuiUtils.drawScrollingShadowText(graphics, Minecraft.getInstance().font, getMessage(), getX()+2, getY()+2, width-3, height-3, Align.CENTER, this.active ? -1 : 0xFFA0A0A0, hash);
 
 	}
 	
-	public void renderIcon(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+	public void renderIcon(GuiGraphicsExtractor graphics) {
 		icon.get().drawIcon(graphics, getX() + padding, getY() + padding, width-padding*2, height-padding*2, 16, 16, this.active ? -1 : -6250336);
 	}
 }

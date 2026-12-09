@@ -20,8 +20,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.FaviconTexture;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -79,15 +80,15 @@ public class ConfigSelectScreen extends BaseScalingScreen
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		super.drawBackground(graphics);
 		if(!holder.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(graphics, 0, width, 0, height, 0F, holder.getTexture());
 		GuiUtils.renderListOverlay(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height, holder.getTexture());
 	}
 	
 	@Override
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
+	public void drawForeground(GuiGraphicsExtractor graphics) {
+		super.drawForeground(graphics);
 		GuiUtils.renderListShadow(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
 		GuiUtils.drawScrollingShadowText(graphics, font, header, 0, 0, width, (int)(height * 0.15F)-20, Align.CENTER, -1, 0);
 	}
@@ -111,7 +112,7 @@ public class ConfigSelectScreen extends BaseScalingScreen
 		IConfigTarget target;
 		Screen parent;
 		BackgroundHolder holder;
-		DynamicTexture texture;
+		FaviconTexture texture;
 		Component title;
 		Component path;
 		CarbonButton button;
@@ -123,7 +124,7 @@ public class ConfigSelectScreen extends BaseScalingScreen
 			this.parent = parent;
 			if(target instanceof WorldConfigTarget) {
 				LevelSummary sum = ((WorldConfigTarget)target).getSummary();
-				loadIcon(sum.getIcon());
+				loadIcon(sum);
 				title = Component.literal(sum.getLevelName());
 				path = Component.literal(sum.getLevelId()).withStyle(ChatFormatting.GRAY);
 			}
@@ -139,7 +140,7 @@ public class ConfigSelectScreen extends BaseScalingScreen
 		public void init() {
 			if(texture != null) return;
 			if(target instanceof WorldConfigTarget) {
-				loadIcon(((WorldConfigTarget)target).getSummary().getIcon());
+				loadIcon(((WorldConfigTarget)target).getSummary());
 			}
 		}
 		
@@ -149,14 +150,15 @@ public class ConfigSelectScreen extends BaseScalingScreen
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean selected) {
 			button.setX(getContentRight()-62);
 			button.setY(getContentY() + 2);
-			button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			button.extractRenderState(graphics);
 			GuiUtils.drawScrollingText(graphics, font, title, getContentX()+29, getContentY()+2, 150, 10, Align.START, -1, 0);
 			GuiUtils.drawScrollingText(graphics, font, path, getContentX()+29, getContentY()+12, 150, 10, Align.START, -1, 0);
 			if(texture != null) {
-				graphics.blit(texture.getTextureView(), texture.getSampler(), 0, 0, 24, 24, 0F, 1F, 0F, 1F);
+				TextureHandle location = Minecraft.getInstance().getTextureManager().getTexture(texture.textureLocation());
+				graphics.blit(location.textureView(), location.sampler(), 0, 0, 24, 24, 0F, 1F, 0F, 1F);
 			}
 		}
 		
@@ -175,12 +177,12 @@ public class ConfigSelectScreen extends BaseScalingScreen
 			openExternalScreen(new ConfigScreen(config, holder, parent));
 		}
 		
-		private void loadIcon(Path iconFile) {
-			try(InputStream stream = Files.newInputStream(iconFile)) {
+		private void loadIcon(LevelSummary summary) {
+			try(InputStream stream = Files.newInputStream(summary.getIcon())) {
 				NativeImage image = NativeImage.read(stream);
 				if(image == null || image.getWidth() != 64 || image.getHeight() != 64) return;
-				texture = new DynamicTexture(() -> "Carbon Skin", image);
-				texture.upload();
+				texture = FaviconTexture.forWorld(Minecraft.getInstance().getTextureManager(), summary.getLevelId());
+				texture.upload(image);
 			}
 			catch(Exception e) { e.printStackTrace(); }
 		}

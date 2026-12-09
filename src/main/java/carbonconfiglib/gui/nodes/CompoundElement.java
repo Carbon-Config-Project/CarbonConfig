@@ -74,7 +74,7 @@ public class CompoundElement extends NodeElement implements IFolderNode
 	}
 
 	@Override
-	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, getName(), left, top, width-23, height, Align.START, -1, sinceFullyVisible);
 		boolean active = context.isElementActive(this);
 		button.setMessage(Component.literal(active ? "◀" : "▶"));
@@ -83,7 +83,7 @@ public class CompoundElement extends NodeElement implements IFolderNode
 		button.setY(top);
 		button.setWidth(20);
 		button.setHeight(height);
-		button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		button.extractRenderState(graphics);
 	}
 	
 	@SuppressWarnings("unchecked")
@@ -98,7 +98,7 @@ public class CompoundElement extends NodeElement implements IFolderNode
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.elements", node.getValues().size()), left+(desiredWidth>>1), top, (desiredWidth>>1)-2, height, Align.END, -1, sinceFullyVisible);
 	}
 	

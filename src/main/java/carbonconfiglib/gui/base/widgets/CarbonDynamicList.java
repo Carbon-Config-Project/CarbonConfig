@@ -14,7 +14,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.MouseButtonEvent;
 
 
@@ -195,9 +194,9 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 	}
 	
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if(!shouldRender()) return;
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+		super.extractWidgetRenderState(graphics);
 	}
 	
 	@Override
@@ -213,29 +212,29 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 	}
 	
 	@Override
-	protected void extractListItems(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float particalTicks) {
+	protected void extractListItems(GuiGraphicsExtractor graphics) {
 		boolean hasRendered = false;
         for (E child : this.children()) {
             if (child.getY() + child.getHeight() >= this.getY() && child.getY() <= this.getBottom() && (child != dragging || !draggingStarted)) {
                 hasRendered = true;
-                this.extractItem(graphics, mouseX, mouseY, particalTicks, child);
+                this.extractItem(graphics, child);
             }
             else if(hasRendered && (child != dragging || !draggingStarted)) break;
         }
 		if(draggingStarted && dragging != null) {
-			dragging.setY(mouseY - (dragging.getHeight() >> 1));
-            this.extractItem(graphics, mouseX, mouseY, particalTicks, dragging);
+			dragging.setY(graphics.mouseY() - (dragging.getHeight() >> 1));
+            this.extractItem(graphics, dragging);
 		}
 	}
 	
 	@Override
 	@SuppressWarnings("unlikely-arg-type")
-	protected void extractItem(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float particalTicks, E entry) {
+	protected void extractItem(GuiGraphicsExtractor graphics, E entry) {
         if (this.entriesCanBeSelected() && isSelected(entry)) {
 			int color = entry.getSelectionColor(isFocused());
             this.extractSelection(graphics, entry, color, entry.getSelectionBackgroundColor());
         }
-        entry.extractContent(graphics, mouseX, mouseY, Objects.equals(isHovered(), entry), particalTicks);
+        entry.extractContent(graphics, Objects.equals(isHovered(), entry));
 	}
 	
 	protected void extractSelection(GuiGraphicsExtractor graphics, E entry, int frameColor, int backgroundColor) {
@@ -245,16 +244,6 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
         int bottom = top + entry.getHeight();
 		graphics.fill(left, top, right, bottom, frameColor);
 		graphics.fill(left + 1, top + 1, right - 1, bottom - 1, backgroundColor);
-	}
-		
-	@Override
-	public NarratableEntry.NarrationPriority narrationPriority() {
-		if(this.isFocused()) {
-			return NarratableEntry.NarrationPriority.FOCUSED;
-		}
-		else {
-			return this.getHovered() != null ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
-		}
 	}
 	
 	@Override
@@ -387,7 +376,7 @@ public class CarbonDynamicList<E extends DynamicEntry<E>> extends ContainerObjec
 		public int getHeight() { return itemheight; }
 		
 		@Override
-		public void extractContent(GuiGraphicsExtractor grahics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor grahics, boolean selected) {
 		}
 	}
 }

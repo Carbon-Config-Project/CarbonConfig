@@ -38,7 +38,7 @@ public class SuggestionEntry extends ListEntry<SuggestionEntry> {
 	}
 	
 	@Override
-	public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractContent(GuiGraphicsExtractor graphics, boolean selected) {
 		int left = getContentX();
 		int width = getContentWidth();
 		if(!isInFullView()) sinceFullyVisible = GuiUtils.currentMillseconds();

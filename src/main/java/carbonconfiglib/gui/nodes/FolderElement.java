@@ -66,7 +66,7 @@ public class FolderElement extends BaseElement implements IFolderNode
 	@Override
 	protected ReloadMode getReloadState() { return null; }
 	
-	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, node.getName(), left, top, width-22, height, Align.START, -1, sinceFullyVisible);
 		boolean active = context.isElementActive(this);
 		button.setMessage(Component.literal(active ? "◀" : "▶"));
@@ -76,10 +76,10 @@ public class FolderElement extends BaseElement implements IFolderNode
 		button.setWidth(20);
 		button.setHeight(height);
 		button.active = node.getChildren().size() > 0;
-		button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		button.extractRenderState(graphics);
 	}
 	
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, Component.translatable("gui.carbonconfig.elements", node.getChildren().size()), left, top, desiredWidth-2, height, Align.END, -1, sinceFullyVisible);
 	}
 	

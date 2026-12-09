@@ -221,8 +221,8 @@ public class ConfigScreen extends BaseScalingScreen implements IElementContext, 
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		super.drawBackground(graphics);
 		if(tooltipMode.hasUpdated()) init();
 		if(bigScreenMode.hasUpdated()) {
 			recalculateNode();
@@ -235,8 +235,8 @@ public class ConfigScreen extends BaseScalingScreen implements IElementContext, 
 	}
 	
 	@Override
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
+	public void drawForeground(GuiGraphicsExtractor graphics) {
+		super.drawForeground(graphics);
 		int minY = (int)(height * 0.15F);
 		int maxY = tooltipMode.get() ? height : (int)(height * 0.8F);
 		
@@ -285,7 +285,7 @@ public class ConfigScreen extends BaseScalingScreen implements IElementContext, 
 	}
 	
 	@Override
-	public void collectTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, Consumer<Component> tooltips) {
+	public void collectTooltips(GuiGraphicsExtractor graphics, Consumer<Component> tooltips) {
 		if(!tooltipMode.get()) return;
 		BaseElement element = null;
 		for(int i = 2;i>=0;i--) {
@@ -294,7 +294,7 @@ public class ConfigScreen extends BaseScalingScreen implements IElementContext, 
 					BaseElement entry = all[i].getOwner().getHovered(); 
 					int minX = entry.getX();
 					int maxX = minX + calculateSegmentWidth(i)-4;
-					if(mouseX < minX || mouseX >= maxX) continue;
+					if(graphics.mouseX() < minX || graphics.mouseX() >= maxX) continue;
 					element = entry;
 					break;
 				}

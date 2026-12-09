@@ -33,7 +33,7 @@ public class NamedRegistry<T>
 {
 	public static final NamedRegistry<Block> BLOCKS = NamedRegistry.ofRegistry(BuiltInRegistries.BLOCK, T -> T.getName().getString());
 	public static final NamedRegistry<Item> ITEMS = NamedRegistry.ofRegistry(BuiltInRegistries.ITEM, T -> T.getName(T.getDefaultInstance()).getString());
-	public static final NamedRegistry<Fluid> FLUID = NamedRegistry.ofRegistry(BuiltInRegistries.FLUID, T -> T.getFluidType().getDescription().getString());
+	public static final NamedRegistry<Fluid> FLUID = NamedRegistry.ofRegistry(BuiltInRegistries.FLUID, T -> T.getDescription().getString());
 	public static final NamedRegistry<MobEffect> MOB_EFFECTS = NamedRegistry.ofRegistry(BuiltInRegistries.MOB_EFFECT, T -> T.getDisplayName().getString());
 	
 	Function<T, String> nameFunction;

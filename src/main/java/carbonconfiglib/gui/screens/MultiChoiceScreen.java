@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 /**
  * Copyright 2023 Speiger, Meduris
@@ -56,7 +55,7 @@ public class MultiChoiceScreen extends BaseCarbonScreen
 	@Override
 	protected void init() {
 		super.init();
-		this.addButtons(Mth.clamp(this.messageTop() + this.messageHeight() + 20, this.height / 6 + 96, this.height - 24) - centerY);
+		this.addButtons(Math.clamp(this.messageTop() + this.messageHeight() + 20, this.height / 6 + 96, this.height - 24) - centerY);
 	}
 	
 	protected void addButtons(int y) {
@@ -68,19 +67,19 @@ public class MultiChoiceScreen extends BaseCarbonScreen
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		if(minecraft.level == null) extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		if(minecraft.level == null) extractBackground(graphics);
 	}
 	
 	@Override
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawForeground(GuiGraphicsExtractor graphics) {
 		graphics.centeredText(this.font, this.title, this.width / 2, this.titleTop(), 0xFFFFFFFF);
 		drawSplitText(graphics, message, 0, messageTop()-centerY, Align.CENTER, width-50, -1);
 	}
 	
 	private int titleTop() {
 		int i = (this.height - this.messageHeight()) / 2;
-		return Mth.clamp(i - 20 - 9, 10, 80);
+		return Math.clamp(i - 20 - 9, 10, 80);
 	}
 	
 	private int messageTop() {

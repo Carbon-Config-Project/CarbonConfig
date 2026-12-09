@@ -4,21 +4,21 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.util.Mth;
 
-public record CircleRenderState(RenderPipeline pipeline, Matrix3x2f pose, float x, float y, float radius, int color, int borderColor, int segments, float borderWidth, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements GuiElementRenderState {
+public record CircleRenderState(GuiPipeline pipeline, Matrix3x2f pose, float x, float y, float radius, int color, int borderColor, int segments, float borderWidth, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds) implements GuiElementRenderState {
 	
 	public CircleRenderState(GuiGraphicsExtractor graphics, float x, float y, float radius, int color, int borderColor, int segments, float borderWidth) {
 		this(CarbonRenderPipelines.GUI, new Matrix3x2f(graphics.pose()), x, y, radius, color, borderColor, segments, borderWidth, graphics.peekScissorStack());
 	}
 	
-	public CircleRenderState(RenderPipeline pipeline, Matrix3x2f pose, float x, float y, float radius, int color, int borderColor, int segments, float borderWidth, @Nullable ScreenRectangle scissorArea) {
+	public CircleRenderState(GuiPipeline pipeline, Matrix3x2f pose, float x, float y, float radius, int color, int borderColor, int segments, float borderWidth, @Nullable ScreenRectangle scissorArea) {
 		this(pipeline, pose, x, y, radius, color, borderColor, segments, borderWidth, scissorArea, getBounds(x, y, radius, borderWidth, pose, scissorArea));
 	}
 	

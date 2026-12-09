@@ -52,7 +52,7 @@ public class CustomCompoundElement extends NodeElement
 	protected boolean isValue() { return false; }
 	
 	@Override
-	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractLeftPart(GuiGraphicsExtractor graphics, int left, int top, int width, int height, boolean selected) {
 		GuiUtils.drawScrollingShadowText(graphics, font, shouldRenderIndex() ? Component.literal(index(node)+": ") : node.getName(), left, top, width, height, Align.START, -1, sinceFullyVisible);
 	}
 	
@@ -62,12 +62,12 @@ public class CustomCompoundElement extends NodeElement
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		button.setX(left);
 		button.setY(top);
 		button.setWidth(desiredWidth);
 		button.setHeight(height);
-		button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		button.extractRenderState(graphics);
 	}
 	
 	protected void onClick(Button button) {

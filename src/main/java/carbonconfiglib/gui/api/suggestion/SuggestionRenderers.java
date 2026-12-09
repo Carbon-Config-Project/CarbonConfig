@@ -7,8 +7,8 @@ import carbonconfiglib.CarbonConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -72,8 +72,8 @@ public class SuggestionRenderers
 			if(fluidModel == null) return null;
 			TextureAtlasSprite sprite = fluidModel.stillMaterial().sprite();
 			if(sprite == null) return null;
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 18, 18, fluidModel.fluidTintSource().color(fluid.defaultFluidState()));
-			return fluid.getFluidType().getDescription().copy().withStyle(ChatFormatting.YELLOW).append("\n").append(Component.literal(id.toString()).withStyle(ChatFormatting.GRAY));
+			graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 18, 18, fluidModel.fluidTintSource().color(fluid.defaultFluidState()));
+			return fluid.getDescription().copy().withStyle(ChatFormatting.YELLOW).append("\n").append(Component.literal(id.toString()).withStyle(ChatFormatting.GRAY));
 		}
 	}
 	
@@ -85,7 +85,7 @@ public class SuggestionRenderers
 			ClientLevel level = Minecraft.getInstance().level;
 			if(level == null) {
 				if(CarbonConfig.SHOW_MISSING_ENCHANTMENT_TEXTURE.getValue()) {
-					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MissingTextureAtlasSprite.getLocation(), x, y, 18, 18);
+					graphics.blitSprite(GuiPipeline.TEXTURED, MissingTextureAtlasSprite.getLocation(), x, y, 18, 18);
 					return Component.translatable("gui.carbonconfig.enchantment.missing").withStyle(ChatFormatting.RED);
 				}
 				return null;

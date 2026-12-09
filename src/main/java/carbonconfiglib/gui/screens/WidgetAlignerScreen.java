@@ -21,11 +21,11 @@ import carbonconfiglib.impl.entries.WidgetAligner;
 import carbonconfiglib.utils.ParseResult;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
@@ -200,27 +200,27 @@ public class WidgetAlignerScreen extends BaseCarbonScreen
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		if(pos != null && (pos.x() != mouseX || pos.z() != mouseY)) {
-			long xOffset = (long)((pos.x() - mouseX)*xScale*10000F);
-			long yOffset = (long)((pos.z() - mouseY)*yScale*10000F);
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		if(pos != null && (pos.x() != graphics.mouseX() || pos.z() != graphics.mouseY())) {
+			long xOffset = (long)((pos.x() - graphics.mouseX())*xScale*10000F);
+			long yOffset = (long)((pos.z() - graphics.mouseY())*yScale*10000F);
 			xOff.setSilent(xOff.get() - xOffset);
 			yOff.setSilent(yOff.get() - yOffset);
-			pos = new ChunkPos(mouseX, mouseY);
+			pos = new ChunkPos(graphics.mouseX(), graphics.mouseY());
 			serialize();
 		}
 		graphics.fill(0, 0, width, height, 0xFF000000);
 		GuiUtils.fillDropArea(graphics, 10, 10, width-20, height-20, -3750202, false);
 		GuiUtils.fillDropArea(graphics, 15, 15, width-30, height-55, -7631989, true);
-		AbstractTexture texture = minecraft.getTextureManager().getTexture(holder.getTexture().getForegroundTexture());
+		TextureHandle texture = minecraft.getTextureManager().getTexture(holder.getTexture().getForegroundTexture());
 		float realWidth = (width-30) / 32F;
 		float realHeight = (height-55) / 32F;
-        graphics.submitGuiElementRenderState(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()), new Matrix3x2f(graphics.pose()), 15, 15, width-15, height-40, realWidth, realWidth*2, realHeight, realHeight*2, ARGB.colorFromFloat(1F, 0.35F, 0.35F, 0.35F), graphics.peekScissorStack()));
+        graphics.submitGuiElementRenderState(new BlitRenderState(GuiPipeline.TEXTURED, TextureSetup.singleTexture(texture.textureView(), texture.sampler()), new Matrix3x2f(graphics.pose()), 15, 15, width-15, height-40, realWidth, realWidth*2, realHeight, realHeight*2, ARGB.colorFromFloat(1F, 0.35F, 0.35F, 0.35F), graphics.peekScissorStack()));
 		graphics.enableScissor(15, 15, width-15, height-40);
 		Matrix3x2fStack stack = graphics.pose();
 		stack.pushMatrix();
 		stack.translate(15, 15);
-		renderer.render(graphics, width-31, height-56, partialTicks, getCurrentValue());
+		renderer.render(graphics, width-31, height-56, graphics.partialTicks(), getCurrentValue());
 		stack.popMatrix();
 		graphics.disableScissor();
 	}

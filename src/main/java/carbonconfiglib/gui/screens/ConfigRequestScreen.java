@@ -87,16 +87,16 @@ public class ConfigRequestScreen extends BaseScalingScreen implements IRequestRe
 	}
 	
 	@Override
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawBackground(graphics, mouseX, mouseY, partialTicks);
+	public void drawBackground(GuiGraphicsExtractor graphics) {
+		super.drawBackground(graphics);
 		int minY = (int)(height * 0.15F);
 		if(!texture.shouldDisableInLevel() || minecraft.level == null) GuiUtils.renderBackground(graphics, 0, width, 0, height, 0F, texture.getTexture());
 		GuiUtils.renderListOverlay(graphics, 0, width, minY, (int)(height * 0.8F), width, height, texture.getTexture());
 	}
 	
 	@Override
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.drawForeground(graphics, mouseX, mouseY, partialTicks);
+	public void drawForeground(GuiGraphicsExtractor graphics) {
+		super.drawForeground(graphics);
 		GuiUtils.renderListShadow(graphics, 0, width, (int)(height * 0.15F), (int)(height * 0.8F), width, height);
 		drawText(graphics, REQUEST, 0, -15, Align.CENTER, -1);
 		int index = (tick / 5) % 8;

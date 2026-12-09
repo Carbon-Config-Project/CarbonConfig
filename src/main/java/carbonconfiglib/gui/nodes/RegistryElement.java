@@ -35,14 +35,14 @@ public class RegistryElement extends SelectionElement
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		bounds[0] = left;
 		bounds[1] = top;
 		if(renderer != null) {
 			last = renderer.renderSuggestion(graphics, node.get(), left, (int)Align.CENTER.alignStart(top, height, 16));
 			left += 20;
 		}
-		super.extractRightPart(graphics, left, top, desiredWidth, width, height, mouseX, mouseY, selected, partialTicks);
+		super.extractRightPart(graphics, left, top, desiredWidth, width, height, selected);
 	}
 	
 	@Override

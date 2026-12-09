@@ -81,50 +81,50 @@ public class BaseCarbonScreen extends Screen
 	}
 	
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		if(renderBackground && minecraft.level != null) super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		if(renderBackground && minecraft.level != null) super.extractBackground(graphics);
 	}
 	
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		drawBackground(graphics, mouseX, mouseY, partialTicks);
-		drawWidgets(graphics, mouseX, mouseY, partialTicks);
-		drawForeground(graphics, mouseX, mouseY, partialTicks);
-		drawTooltips(graphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		drawBackground(graphics);
+		drawWidgets(graphics);
+		drawForeground(graphics);
+		drawTooltips(graphics);
 	}
 	
-	public void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawBackground(GuiGraphicsExtractor graphics) {
 		
 	}
 	
-	public void drawWidgets(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawWidgets(GuiGraphicsExtractor graphics) {
 		for(Renderable widget : this.renderables) {
-			widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			widget.extractRenderState(graphics);
 		}	
 	}
 	
-	public void drawForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawForeground(GuiGraphicsExtractor graphics) {
 		
 	}
 	
-	public void collectTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, Consumer<Component> tooltips) {
+	public void collectTooltips(GuiGraphicsExtractor graphics, Consumer<Component> tooltips) {
 		
 	}
 	
-	public void drawTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void drawTooltips(GuiGraphicsExtractor graphics) {
 		List<FormattedCharSequence> tooltips = new ObjectArrayList<>();
-		if(mouseX != Integer.MAX_VALUE && mouseY != Integer.MAX_VALUE) {
+		if(graphics.mouseX() != -1 && graphics.mouseY() != -1) {
 			for(GuiEventListener listener : children()) {
 				if(listener instanceof ITooltipProvider) {
-					((ITooltipProvider)listener).provideTooltips(mouseX, mouseY, T -> tooltips.addAll(font.split(T, Math.max(mouseX, width - mouseX) - 20)));
+					((ITooltipProvider)listener).provideTooltips(graphics.mouseX(), graphics.mouseY(), T -> tooltips.addAll(font.split(T, Math.max(graphics.mouseX(), width - graphics.mouseX()) - 20)));
 				}
 			}
-			collectTooltips(graphics, mouseX, mouseY, partialTicks, T -> tooltips.addAll(font.split(T, Math.max(mouseX, width - mouseX) - 20)));
+			collectTooltips(graphics, T -> tooltips.addAll(font.split(T, Math.max(graphics.mouseX(), width - graphics.mouseX()) - 20)));
 		}
-		if((!renderTooltip && (lastMouseX != mouseX || lastMouseY != mouseY)) || tooltips.isEmpty()) {
+		if((!renderTooltip && (lastMouseX != graphics.mouseX() || lastMouseY != graphics.mouseY())) || tooltips.isEmpty()) {
 			lastCheck = System.currentTimeMillis();
-			lastMouseX = mouseX;
-			lastMouseY = mouseY;
+			lastMouseX = graphics.mouseX();
+			lastMouseY = graphics.mouseY();
 			lastDrawnToolTipAmount = 0;
 			if(tooltips.isEmpty()) renderTooltip = false;
 			return;
@@ -138,7 +138,7 @@ public class BaseCarbonScreen extends Screen
 		}
 		lastDrawnToolTipAmount = 0;
 		graphics.nextStratum();
-		graphics.tooltip(font, tooltips.stream().map(ClientTooltipComponent::create).toList(), mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null, false);
+		graphics.tooltip(font, tooltips.stream().map(ClientTooltipComponent::create).toList(), graphics.mouseX(), graphics.mouseY(), DefaultTooltipPositioner.INSTANCE, null, 0);
 		lastDrawnToolTipAmount = tooltips.size();
 	}
 	

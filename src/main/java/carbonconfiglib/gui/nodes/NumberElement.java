@@ -73,8 +73,8 @@ public abstract class NumberElement extends ValueElement
 	private void updateState() {
 		if(!isRightSideEnabled()) return;
 		if(slider.getState().getRange() <= 0) return;
-		slider.visible = subMode.selected();
-		text.visible = !slider.visible;
+		slider.setVisible(subMode.selected());
+		text.setVisible(!slider.isVisible());
 	}
 		
 	protected boolean setSliderValue() {
@@ -119,30 +119,30 @@ public abstract class NumberElement extends ValueElement
 	
 	@Override
 	protected void setRightComponentsVisible(boolean value) {
-		slider.visible = value && slider.getState().getRange() != 0 && subMode.selected();
-		text.visible = value && !slider.visible;
-		subMode.visible = value && slider.getState().getRange() != 0;
+		slider.setVisible(value && slider.getState().getRange() != 0 && subMode.selected());
+		text.setVisible(value && !slider.isVisible());
+		subMode.setVisible(value && slider.getState().getRange() != 0);
 	}
 	
 	@Override
-	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, int mouseX, int mouseY, boolean selected, float partialTicks) {
+	public void extractRightPart(GuiGraphicsExtractor graphics, int left, int top, int desiredWidth, int width, int height, boolean selected) {
 		slider.setX(left);
 		slider.setY(top);
 		slider.setWidth(desiredWidth);
 		slider.setHeight(height);
-		slider.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		slider.extractRenderState(graphics);
 		
 		text.setX(left);
 		text.setY(top);
 		text.setWidth(desiredWidth);
 		text.setHeight(height);
-		text.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		text.extractRenderState(graphics);
 		if(slider.getState().getRange() > 0 && width - (desiredWidth+2) >= height) {
 			subMode.setX(left + desiredWidth+2);
 			subMode.setY(Align.CENTER.alignStart(top, height, subMode.getHeight()));
 			subMode.setWidth(height);
 			subMode.setHeight(height);
-			subMode.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			subMode.extractRenderState(graphics);
 		}
 	}
 	

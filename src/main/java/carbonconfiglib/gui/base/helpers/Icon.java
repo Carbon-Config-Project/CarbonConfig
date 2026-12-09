@@ -7,10 +7,10 @@ import org.joml.Matrix3x2f;
 import carbonconfiglib.api.ConfigType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -96,8 +96,8 @@ public class Icon
 		float t_minY = (this.y + texY) / getSheetHeight();
 		float t_maxX = (this.x + texX + texWidth) / getSheetWidth();
 		float t_maxY = (this.y + texY + texHeight) / getSheetHeight();
-		AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(sheet.texture());
-		graphics.submitGuiElementRenderState(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()), new Matrix3x2f(graphics.pose()), x, y, x+width, y+height, t_minX, t_maxX, t_minY, t_maxY, color, graphics.peekScissorStack()));
+		TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(sheet.texture());
+		graphics.submitGuiElementRenderState(new BlitRenderState(GuiPipeline.TEXTURED, TextureSetup.singleTexture(texture.textureView(), texture.sampler()), new Matrix3x2f(graphics.pose()), x, y, x+width, y+height, t_minX, t_maxX, t_minY, t_maxY, color, graphics.peekScissorStack()));
 	}
 	
 	private static EnumMap<ConfigType, Icon> create(Icon first, Icon second, Icon third) {
